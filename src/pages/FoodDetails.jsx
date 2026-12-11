@@ -1,22 +1,15 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { foods } from "../data/foods.js";
-import { useCart } from "../context/CartContext.jsx";
 import { ArrowLeftIcon, HeartIcon, StarIcon } from "../components/Icons.jsx";
 import { formatCurrency } from "../utils/formatCurrency.js";
 
 const fallbackImage =
   "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=900&q=85";
 
-function FoodDetails({ favorites, onToggleFavorite }) {
+function FoodDetails({ foods, favorites, onToggleFavorite, onAddToCart }) {
   const { id } = useParams();
   const food = foods.find((item) => item.id === Number(id));
   const [quantity, setQuantity] = useState(1);
-  const { addToCart } = useCart();
-
-  useEffect(() => {
-    setQuantity(1);
-  }, [id]);
 
   if (!food) {
     return (
@@ -72,7 +65,7 @@ function FoodDetails({ favorites, onToggleFavorite }) {
               className="add-button"
               type="button"
               disabled={!food.isAvailable}
-              onClick={() => addToCart(food, quantity)}
+              onClick={() => onAddToCart(food, quantity)}
             >
               {food.isAvailable ? "Add to cart" : "Unavailable"}
             </button>

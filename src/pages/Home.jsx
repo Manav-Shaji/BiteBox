@@ -1,13 +1,12 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { foods } from "../data/foods.js";
 import SearchBar from "../components/SearchBar.jsx";
 import FilterPanel from "../components/FilterPanel.jsx";
 import SortDropdown from "../components/SortDropdown.jsx";
 import FoodSummary from "../components/FoodSummary.jsx";
 import FoodCard from "../components/FoodCard.jsx";
 
-function Home({ favorites, onToggleFavorite }) {
+function Home({ foods, favorites, onToggleFavorite, onAddToCart }) {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
   const [foodType, setFoodType] = useState("All");
@@ -125,6 +124,7 @@ function Home({ favorites, onToggleFavorite }) {
                 food={food}
                 isFavorite={favorites.includes(food.id)}
                 onToggleFavorite={onToggleFavorite}
+                onAddToCart={onAddToCart}
               />
             ))}
           </div>

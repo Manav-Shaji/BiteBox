@@ -1,11 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { useCart } from "../context/CartContext.jsx";
 import { CheckIcon } from "../components/Icons.jsx";
 import { formatCurrency } from "../utils/formatCurrency.js";
 
-function Checkout() {
-  const { cartItems, subtotal, clearCart } = useCart();
+function Checkout({ cartItems, subtotal, onClearCart }) {
   const [orderPlaced, setOrderPlaced] = useState(false);
   const discount = subtotal >= 500 ? subtotal * 0.1 : 0;
   const deliveryFee = subtotal > 0 && subtotal < 299 ? 49 : 0;
@@ -61,7 +59,7 @@ function Checkout() {
             className="checkout-button"
             type="button"
             onClick={() => {
-              clearCart();
+              onClearCart();
               setOrderPlaced(true);
             }}
           >

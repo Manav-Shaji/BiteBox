@@ -1,16 +1,14 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { useCart } from "../context/CartContext.jsx";
 import { HeartIcon, StarIcon } from "./Icons.jsx";
 import { formatCurrency } from "../utils/formatCurrency.js";
 
 const fallbackImage =
   "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=900&q=85";
 
-function FoodCard({ food, isFavorite, onToggleFavorite }) {
+function FoodCard({ food, isFavorite, onToggleFavorite, onAddToCart }) {
   const [quantity, setQuantity] = useState(1);
   const [wasAdded, setWasAdded] = useState(false);
-  const { addToCart } = useCart();
 
   useEffect(() => {
     if (!wasAdded) return undefined;
@@ -89,8 +87,9 @@ function FoodCard({ food, isFavorite, onToggleFavorite }) {
             type="button"
             disabled={!food.isAvailable}
             onClick={() => {
-              addToCart(food, quantity);
-              setWasAdded(true);
+              if (onAddToCart(food, quantity)) {
+                setWasAdded(true);
+              }
             }}
           >
             {food.isAvailable

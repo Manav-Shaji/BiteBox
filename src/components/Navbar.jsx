@@ -1,21 +1,30 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
-import { useCart } from "../context/CartContext.jsx";
-import { useTheme } from "../context/ThemeContext.jsx";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { toggleTheme } from "../redux/themeSlice.js";
+import { userLogout } from "../redux/userSlice.js";
 import { MenuIcon, MoonIcon, SunIcon } from "./Icons.jsx";
 
-function Navbar({ favoritesCount }) {
+function Navbar({ favoritesCount, totalQuantity }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButtonRef = useRef(null);
-  const { totalQuantity } = useCart();
-  const { theme, toggleTheme } = useTheme();
+  const dispatch = useDispatch();
+  const theme = useSelector((state) => state.theme.mode);
+  const currentUser = useSelector((state) => state.user.currentUser);
   const location = useLocation();
+  const navigate = useNavigate();
 
   const closeMenu = () => {
     setMenuOpen(false);
     if (window.matchMedia("(max-width: 760px)").matches) {
       menuButtonRef.current?.focus();
     }
+  };
+
+  const handleLogout = () => {
+    dispatch(userLogout());
+    closeMenu();
+    navigate("/");
   };
 
   useEffect(() => {
@@ -53,6 +62,19 @@ function Navbar({ favoritesCount }) {
           <NavLink to="/favorites" onClick={closeMenu}>
             Favorites <span className="nav-count">{favoritesCount}</span>
           </NavLink>
+          {currentUser ? (
+            <>
+              {currentUser.role === "admin" && (
+                <NavLink to="/admin" onClick={closeMenu}>Manage menu</NavLink>
+              )}
+              <NavLink to="/profile" onClick={closeMenu}>Account</NavLink>
+              <button className="nav-logout" type="button" onClick={handleLogout}>
+                Sign out
+              </button>
+            </>
+          ) : (
+            <NavLink to="/login" onClick={closeMenu}>Sign in</NavLink>
+          )}
           {location.pathname === "/checkout" && (
             <span className="nav-current">Checkout</span>
           )}
@@ -63,7 +85,7 @@ function Navbar({ favoritesCount }) {
             type="button"
             aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
             title="Toggle theme"
-            onClick={toggleTheme}
+            onClick={() => dispatch(toggleTheme())}
           >
             {theme === "light" ? (
               <MoonIcon />

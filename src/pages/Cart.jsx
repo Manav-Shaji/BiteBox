@@ -1,16 +1,16 @@
 import { Link } from "react-router-dom";
 import CartItem from "../components/CartItem.jsx";
-import { useCart } from "../context/CartContext.jsx";
 import { formatCurrency } from "../utils/formatCurrency.js";
 
-function Cart() {
-  const {
-    cartItems,
-    distinctItemCount,
-    totalQuantity,
-    subtotal,
-  } = useCart();
-
+function Cart({
+  cartItems,
+  distinctItemCount,
+  totalQuantity,
+  subtotal,
+  onIncreaseQuantity,
+  onDecreaseQuantity,
+  onRemoveFromCart,
+}) {
   const discount = subtotal >= 500 ? subtotal * 0.1 : 0;
   const deliveryFee = subtotal > 0 && subtotal < 299 ? 49 : 0;
   const total = subtotal - discount + deliveryFee;
@@ -36,7 +36,13 @@ function Cart() {
         <div className="cart-layout">
           <section className="cart-list" aria-label="Cart items">
             {cartItems.map((item) => (
-              <CartItem key={item.id} item={item} />
+              <CartItem
+                key={item.id}
+                item={item}
+                onIncreaseQuantity={onIncreaseQuantity}
+                onDecreaseQuantity={onDecreaseQuantity}
+                onRemoveFromCart={onRemoveFromCart}
+              />
             ))}
           </section>
           <aside className="order-summary">

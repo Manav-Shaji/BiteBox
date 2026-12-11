@@ -1,8 +1,7 @@
 import { Link } from "react-router-dom";
-import { foods } from "../data/foods.js";
 import FoodCard from "../components/FoodCard.jsx";
 
-function Favorites({ favorites, onToggleFavorite }) {
+function Favorites({ foods, favorites, onToggleFavorite, onAddToCart }) {
   const favoriteFoods = foods.filter((food) => favorites.includes(food.id));
 
   return (
@@ -22,6 +21,7 @@ function Favorites({ favorites, onToggleFavorite }) {
               food={food}
               isFavorite
               onToggleFavorite={onToggleFavorite}
+              onAddToCart={onAddToCart}
             />
           ))}
         </div>

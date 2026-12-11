@@ -138,6 +138,7 @@ select {
   margin-left: auto;
 }
 .nav-links a,
+.nav-logout,
 .nav-current {
   min-height: 36px;
   display: inline-flex;
@@ -149,6 +150,7 @@ select {
   transition: color 160ms var(--ease);
 }
 .nav-links a:hover,
+.nav-logout:hover,
 .nav-links a.active,
 .nav-current {
   color: var(--accent);
@@ -711,6 +713,13 @@ select {
   background: var(--surface);
   text-align: center;
 }
+.nav-logout {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
 .quantity-selector button {
   width: 44px;
   height: 44px;
@@ -790,6 +799,72 @@ select {
 .page-shell {
   min-height: 560px;
   padding: 48px 0 80px;
+}
+.account-page {
+  display: grid;
+  place-items: start center;
+}
+.account-panel {
+  width: min(100%, 480px);
+  padding: clamp(24px, 5vw, 40px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+.account-panel h1 {
+  margin: 0 0 8px;
+  font: 500 clamp(32px, 4vw, 40px)/1.12 var(--font-display);
+}
+.account-description,
+.account-switch,
+.account-demo-note {
+  color: var(--text-secondary);
+}
+.account-description {
+  margin: 0 0 24px;
+}
+.account-form {
+  display: grid;
+  gap: 16px;
+}
+.account-form label {
+  display: grid;
+  gap: 6px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+}
+.account-form input {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-control);
+  padding: 8px 12px;
+  background: var(--surface);
+  color: var(--text);
+}
+.account-submit {
+  width: 100%;
+  cursor: pointer;
+}
+.account-error {
+  margin: 0;
+  color: var(--negative);
+  font-weight: 600;
+}
+.account-switch {
+  margin: 20px 0 0;
+  text-align: center;
+}
+.account-switch a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.account-demo-note {
+  margin: 18px 0 0;
+  font-size: 13px;
 }
 .page-heading {
   margin-bottom: 28px;
@@ -1267,6 +1342,7 @@ select {
     display: grid;
   }
   .nav-links a,
+  .nav-logout,
   .nav-current {
     min-height: 44px;
     padding: 0 12px;
