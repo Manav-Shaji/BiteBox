@@ -11,6 +11,8 @@ import Checkout from "./pages/Checkout.jsx";
 import Auth from "./pages/Auth.jsx";
 import Profile from "./pages/Profile.jsx";
 import Admin from "./pages/Admin.jsx";
+import Protect from "./utils/Protect.jsx";
+import Unauthorized from "./pages/Unauthorized.jsx";
 import { CheckIcon } from "./components/Icons.jsx";
 import { favoriteToggled } from "./redux/userSlice.js";
 
@@ -274,10 +276,10 @@ function App() {
             )
           }
         />
-        <Route
-          path="/admin"
-          element={currentUser?.role === "admin" ? <Admin foods={foods} /> : <Navigate to="/" replace />}
-        />
+        <Route path="/unauthorized" element={<Unauthorized />} />
+        <Route element={<Protect />}>
+          <Route path="/admin" element={<Admin foods={foods} />} />
+        </Route>
         <Route
           path="*"
           element={

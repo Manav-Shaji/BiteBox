@@ -1,16 +1,49 @@
-# React + Vite
+# BiteBox
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+BiteBox is a food-menu practice project built with React and Vite. It uses
+Redux Toolkit and React Router, with its own CSS rather than Bootstrap.
 
-Currently, two official plugins are available:
+## Run the project
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install
+npm run dev
+```
 
-## React Compiler
+Open the local address printed by Vite. Check the project with:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+npm run lint
+npm run build
+```
 
-## Expanding the Oxlint configuration
+## Where to find things
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+| Location | Purpose |
+| --- | --- |
+| `src/main.jsx` | Starts React, provides Redux, and sets up React Router. |
+| `src/App.jsx` | Connects menu, favourites, details, cart, checkout, and account routes. |
+| `src/pages/` | Pages for menu browsing, food details, cart, checkout, and accounts. |
+| `src/components/` | Food cards, search, filters, sorting, cart items, navigation, and footer. |
+| `src/data/foods.js` | Starter food menu. |
+| `src/redux/` | Food, user, and theme state, plus the Redux store. |
+| `src/utils/formatCurrency.js` | Formats prices for display. |
+| `src/index.css` | App styles. |
+
+## How the app works
+
+1. `src/main.jsx` provides the Redux store and router.
+2. `src/App.jsx` connects each URL to its page and keeps the shared cart state.
+3. Menu actions update Redux food and favourites state; cart actions update the cart.
+4. The Redux store saves menu and account-related state in `localStorage`. The cart is saved separately by `App`.
+5. Cart and checkout pages receive cart data and actions through props.
+
+## React concepts to notice
+
+- Components build the menu, food cards, cart, and other pages.
+- Props pass shared data and event handlers to child components.
+- `useState` keeps the cart in the app while it is open.
+- Redux shares the menu and favourites between pages.
+- React Router connects URLs to page components.
+
+> Demo only: account information stored in this browser is not real security and must not be used for real accounts.

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { DEMO_ADMIN_EMAIL, userLogin, userRegister } from "../redux/userSlice.js";
 
@@ -12,6 +12,7 @@ function Auth({ isRegistering }) {
   const dispatch = useDispatch();
   const users = useSelector((state) => state.user.users);
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -81,7 +82,7 @@ function Auth({ isRegistering }) {
         role: matchingUser.role || "user",
       }),
     );
-    navigate("/profile");
+    navigate(location.state?.from || "/");
   };
 
   return (
