@@ -34,26 +34,42 @@ function Home({ foods, favorites, onToggleFavorite, onAddToCart }) {
     "Sides",
   ];
 
-  let filteredFoods = foods.filter((food) => {
-    const matchesSearch = food.name.toLowerCase().includes(search.toLowerCase().trim());
-    const matchesCategory = category === "All" || food.category === category;
-    const matchesType =
-      foodType === "All" ||
-      (foodType === "Vegetarian" && food.isVeg) ||
-      (foodType === "Non-Veg" && !food.isVeg);
-    const matchesAvailability =
-      availability === "All" || food.isAvailable;
-    const matchesRating = !ratedOnly || food.rating >= 4;
-    return matchesSearch && matchesCategory && matchesType && matchesAvailability && matchesRating;
-  });
+  let visibleFoods = [...foods];
+  if (search !== "") {
+    const searchText = search.toLowerCase().trim();
+    visibleFoods = visibleFoods.filter((food) =>
+      food.name.toLowerCase().includes(searchText),
+    );
+  }
+  if (category !== "All") {
+    visibleFoods = visibleFoods.filter((food) => food.category === category);
+  }
+  if (foodType === "Vegetarian") {
+    visibleFoods = visibleFoods.filter((food) => food.isVeg);
+  }
+  if (foodType === "Non-Veg") {
+    visibleFoods = visibleFoods.filter((food) => !food.isVeg);
+  } else if (foodType !== "All" && foodType !== "Vegetarian") {
+    visibleFoods = [];
+  }
+  if (availability !== "All") {
+    visibleFoods = visibleFoods.filter((food) => food.isAvailable);
+  }
+  if (ratedOnly) {
+    visibleFoods = visibleFoods.filter((food) => food.rating >= 4);
+  }
 
-  filteredFoods = [...filteredFoods].sort((a, b) => {
-    if (sort === "price-low") return a.price - b.price;
-    if (sort === "price-high") return b.price - a.price;
-    if (sort === "rating-high") return b.rating - a.rating;
-    if (sort === "rating-low") return a.rating - b.rating;
-    return a.id - b.id;
-  });
+  let compareFoods = (foodA, foodB) => foodA.id - foodB.id;
+  if (sort === "price-low") {
+    compareFoods = (foodA, foodB) => foodA.price - foodB.price;
+  } else if (sort === "price-high") {
+    compareFoods = (foodA, foodB) => foodB.price - foodA.price;
+  } else if (sort === "rating-high") {
+    compareFoods = (foodA, foodB) => foodB.rating - foodA.rating;
+  } else if (sort === "rating-low") {
+    compareFoods = (foodA, foodB) => foodA.rating - foodB.rating;
+  }
+  visibleFoods.sort(compareFoods);
 
   return (
     <main>
@@ -86,7 +102,7 @@ function Home({ foods, favorites, onToggleFavorite, onAddToCart }) {
             <h2>Find your dish</h2>
           </div>
           <span className="result-count" aria-live="polite" aria-atomic="true">
-            {filteredFoods.length} dishes
+            {visibleFoods.length} dishes
           </span>
         </div>
         <FoodSummary foods={foods} />
@@ -116,9 +132,9 @@ function Home({ foods, favorites, onToggleFavorite, onAddToCart }) {
           />
           <SortDropdown sort={sort} onSortChange={setSort} />
         </div>
-        {filteredFoods.length > 0 ? (
+        {visibleFoods.length > 0 ? (
           <div className="food-grid">
-            {filteredFoods.map((food) => (
+            {visibleFoods.map((food) => (
               <FoodCard
                 key={food.id}
                 food={food}

@@ -67,7 +67,7 @@ function Profile({ user, favoriteCount }) {
             <button className="secondary-link" type="button" onClick={() => setEditing(true)}>Edit profile</button>
           </>
         )}
-        <div className="d-flex flex-wrap gap-2">
+        <div className="account-actions">
           <Link className="primary-link" to="/">Browse the menu</Link>
           <button className="secondary-link" type="button" onClick={handleLogout}>Sign out</button>
         </div>

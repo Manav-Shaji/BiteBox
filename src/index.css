@@ -110,7 +110,7 @@ select {
   margin: 0 auto;
   display: flex;
   align-items: center;
-  gap: 40px;
+  gap: 20px;
 }
 .brand {
   display: inline-flex;
@@ -811,6 +811,13 @@ select {
   border-radius: var(--radius-card);
   background: var(--surface);
 }
+.account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+}
 .account-panel h1 {
   margin: 0 0 8px;
   font: 500 clamp(32px, 4vw, 40px)/1.12 var(--font-display);
@@ -850,6 +857,11 @@ select {
 .account-error {
   margin: 0;
   color: var(--negative);
+  font-weight: 600;
+}
+.account-success {
+  margin: 0 0 20px;
+  color: var(--positive);
   font-weight: 600;
 }
 .account-switch {
@@ -1260,7 +1272,7 @@ select {
 
 @media (max-width: 1024px) {
   .navbar {
-    gap: 24px;
+    gap: 16px;
   }
   .hero {
     grid-template-columns: 0.92fr 1.08fr;

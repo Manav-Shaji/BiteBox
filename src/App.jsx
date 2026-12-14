@@ -15,71 +15,18 @@ import Protect from "./utils/Protect.jsx";
 import Unauthorized from "./pages/Unauthorized.jsx";
 import { CheckIcon } from "./components/Icons.jsx";
 import { favoriteToggled } from "./redux/userSlice.js";
+import { loadFromStorage } from "./redux/store.js";
 
 const CART_STORAGE_KEY = "bitebox-cart";
-
-function loadCart(availableFoods) {
-  try {
-    const savedCart = localStorage.getItem(CART_STORAGE_KEY);
-    const parsedCart = savedCart ? JSON.parse(savedCart) : [];
-    if (!Array.isArray(parsedCart)) {
-      throw new TypeError("Saved BiteBox cart must be a list.");
-    }
-
-    const restoredItems = new Map();
-    let ignoredItemCount = 0;
-    parsedCart.forEach((item) => {
-      if (
-        !item ||
-        typeof item !== "object" ||
-        !Number.isSafeInteger(item.quantity) ||
-        item.quantity < 1
-      ) {
-        ignoredItemCount += 1;
-        return;
-      }
-
-      const food = availableFoods.find((candidate) => candidate.id === item.id);
-      if (!food) {
-        ignoredItemCount += 1;
-        return;
-      }
-
-      const quantity = (restoredItems.get(food.id)?.quantity ?? 0) + item.quantity;
-      if (!Number.isSafeInteger(quantity)) {
-        ignoredItemCount += 1;
-        return;
-      }
-      restoredItems.set(food.id, { ...food, quantity });
-    });
-
-    if (ignoredItemCount > 0) {
-      console.warn("Some invalid BiteBox cart items were ignored.");
-    }
-    return [...restoredItems.values()];
-  } catch (error) {
-    console.error("Could not read the saved BiteBox cart.", error);
-    return [];
-  }
-}
-
-function saveCart(cartItems) {
-  try {
-    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
-    return true;
-  } catch (error) {
-    console.error("Could not save the BiteBox cart.", error);
-    return false;
-  }
-}
 
 function App() {
   const { pathname } = useLocation();
   const dispatch = useDispatch();
   const currentUser = useSelector((state) => state.user.currentUser);
   const foods = useSelector((state) => state.foods);
-  const [cartItems, setCartItems] = useState(() => loadCart(foods));
-  const cartItemsRef = useRef(cartItems);
+  const [cartItems, setCartItems] = useState(() =>
+    loadFromStorage(CART_STORAGE_KEY, []),
+  );
   const [cartNotice, setCartNotice] = useState("");
   const noticeTimer = useRef(null);
   const favoriteUserKey = currentUser?.email || "guest";
@@ -93,6 +40,10 @@ function App() {
     },
     [],
   );
+
+  useEffect(() => {
+    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
+  }, [cartItems]);
 
   const showCartNotice = (message) => {
     setCartNotice(message);
@@ -109,71 +60,47 @@ function App() {
       return false;
     }
 
-    const currentCart = cartItemsRef.current;
-    const existingItem = currentCart.find((item) => item.id === food.id);
+    const existingItem = cartItems.find((item) => item.id === food.id);
     const nextCart = existingItem
-      ? currentCart.map((item) =>
+      ? cartItems.map((item) =>
           item.id === food.id
             ? { ...item, quantity: item.quantity + quantity }
             : item,
         )
-      : [...currentCart, { ...food, quantity }];
+      : [...cartItems, { ...food, quantity }];
 
-    cartItemsRef.current = nextCart;
     setCartItems(nextCart);
-    if (!saveCart(nextCart)) {
-      showCartNotice("Cart updated for this visit but could not be saved.");
-      return false;
-    }
-
     showCartNotice(`${quantity} × ${food.name} added to cart`);
     return true;
   };
 
   const increaseQuantity = (id) => {
-    const nextCart = cartItemsRef.current.map((item) =>
+    const nextCart = cartItems.map((item) =>
       item.id === id ? { ...item, quantity: item.quantity + 1 } : item,
     );
-    cartItemsRef.current = nextCart;
     setCartItems(nextCart);
-    if (!saveCart(nextCart)) {
-      showCartNotice("Cart updated for this visit but could not be saved.");
-    }
   };
 
   const decreaseQuantity = (id) => {
-    const nextCart = cartItemsRef.current
+    const nextCart = cartItems
       .map((item) =>
         item.id === id ? { ...item, quantity: item.quantity - 1 } : item,
       )
       .filter((item) => item.quantity > 0);
-    cartItemsRef.current = nextCart;
     setCartItems(nextCart);
-    if (!saveCart(nextCart)) {
-      showCartNotice("Cart updated for this visit but could not be saved.");
-    }
   };
 
   const removeFromCart = (id) => {
-    const removedItem = cartItemsRef.current.find((item) => item.id === id);
-    const nextCart = cartItemsRef.current.filter((item) => item.id !== id);
-    cartItemsRef.current = nextCart;
+    const removedItem = cartItems.find((item) => item.id === id);
+    const nextCart = cartItems.filter((item) => item.id !== id);
     setCartItems(nextCart);
-    if (!saveCart(nextCart)) {
-      showCartNotice("Cart updated for this visit but could not be saved.");
-      return;
-    }
     if (removedItem) {
       showCartNotice(`${removedItem.name} removed from cart`);
     }
   };
 
   const clearCart = () => {
-    cartItemsRef.current = [];
     setCartItems([]);
-    if (!saveCart([])) {
-      showCartNotice("Cart cleared for this visit but could not be saved.");
-    }
   };
 
   const distinctItemCount = cartItems.length;

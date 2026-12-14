@@ -51,16 +51,7 @@ function Auth({ isRegistering }) {
         role: normalizedEmail === DEMO_ADMIN_EMAIL ? "admin" : "user",
       };
       dispatch(userRegister(newUser));
-      dispatch(
-        userLogin({
-          name: newUser.name,
-          email: newUser.email,
-          phone: newUser.phone,
-          address: newUser.address,
-          role: newUser.role,
-        }),
-      );
-      navigate("/profile");
+      navigate("/login", { replace: true, state: { registered: true } });
       return;
     }
 
@@ -95,6 +86,11 @@ function Auth({ isRegistering }) {
             ? "Create an account to see your BiteBox profile."
             : "Sign in to continue to your BiteBox profile."}
         </p>
+        {location.state?.registered && (
+          <p className="account-success" role="status">
+            Account created. Sign in with your new details.
+          </p>
+        )}
 
         <form className="account-form" onSubmit={handleSubmit}>
           {isRegistering && (

@@ -21,6 +21,13 @@ function FoodCard({ food, isFavorite, onToggleFavorite, onAddToCart }) {
     event.currentTarget.src = fallbackImage;
   };
 
+  let addButtonText = "Unavailable";
+  if (food.isAvailable && wasAdded) {
+    addButtonText = "Added";
+  } else if (food.isAvailable) {
+    addButtonText = "Add to cart";
+  }
+
   return (
     <article className="food-card">
       <div className="food-image-wrap">
@@ -92,9 +99,7 @@ function FoodCard({ food, isFavorite, onToggleFavorite, onAddToCart }) {
               }
             }}
           >
-            {food.isAvailable
-              ? wasAdded ? "Added" : "Add to cart"
-              : "Unavailable"}
+            {addButtonText}
           </button>
         </div>
       </div>
