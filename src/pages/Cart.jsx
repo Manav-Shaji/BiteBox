@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import CartItem from "../components/CartItem.jsx";
-import { formatCurrency } from "../utils/formatCurrency.js";
 
 function Cart({
   cartItems,
@@ -52,10 +51,10 @@ function Cart({
               <span>{totalQuantity} total quantity</span>
             </div>
             <dl>
-              <div><dt>Subtotal</dt><dd>{formatCurrency(subtotal)}</dd></div>
-              <div><dt>10% off orders ₹500+</dt><dd>−{formatCurrency(discount)}</dd></div>
+              <div><dt>Subtotal</dt><dd>₹{subtotal.toLocaleString("en-IN")}</dd></div>
+              <div><dt>10% off orders ₹500+</dt><dd>−₹{discount.toLocaleString("en-IN")}</dd></div>
               <div><dt>Delivery</dt><dd>{deliveryFee === 0 ? "Free" : `₹${deliveryFee}`}</dd></div>
-              <div className="grand-total"><dt>Total</dt><dd>{formatCurrency(total)}</dd></div>
+              <div className="grand-total"><dt>Total</dt><dd>₹{total.toLocaleString("en-IN")}</dd></div>
             </dl>
             <Link className="checkout-button" to="/checkout">Review checkout</Link>
           </aside>

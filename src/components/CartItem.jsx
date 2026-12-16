@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import { formatCurrency } from "../utils/formatCurrency.js";
 
 const fallbackImage =
   "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=900&q=85";
@@ -25,7 +24,7 @@ function CartItem({
       <div className="cart-item-copy">
         <p>{item.category}</p>
         <h3><Link to={`/food/${item.id}`}>{item.name}</Link></h3>
-        <strong>{formatCurrency(item.price)} each</strong>
+        <strong>₹{item.price.toLocaleString("en-IN")} each</strong>
       </div>
       <div className="cart-item-actions">
         <div className="quantity-selector" role="group" aria-label={`${item.name} quantity`}>
@@ -35,7 +34,7 @@ function CartItem({
         </div>
         <strong className="cart-item-subtotal">
           <span>Item total</span>
-          {formatCurrency(item.price * item.quantity)}
+          ₹{(item.price * item.quantity).toLocaleString("en-IN")}
         </strong>
         <button
           className="remove-button"

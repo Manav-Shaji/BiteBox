@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeftIcon, HeartIcon, StarIcon } from "../components/Icons.jsx";
-import { formatCurrency } from "../utils/formatCurrency.js";
 
 const fallbackImage =
   "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=900&q=85";
@@ -48,7 +47,7 @@ function FoodDetails({ foods, favorites, onToggleFavorite, onAddToCart }) {
           <h1>{food.name}</h1>
           <p className="detail-description">{food.description}</p>
           <div className="detail-meta">
-            <strong>{formatCurrency(food.price)}</strong>
+            <strong>₹{food.price.toLocaleString("en-IN")}</strong>
             <span className="rating"><StarIcon />{food.rating.toFixed(1)}</span>
             <span className={food.isAvailable ? "availability available" : "availability unavailable"}>
               <span aria-hidden="true" />

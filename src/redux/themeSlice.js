@@ -1,12 +1,10 @@
 import { createSlice } from "@reduxjs/toolkit";
 
 function getInitialTheme() {
-  try {
-    return localStorage.getItem("theme") === "dark" ? "dark" : "light";
-  } catch (error) {
-    console.error("Could not read the saved BiteBox theme.", error);
-    return "light";
+  if (localStorage.getItem("theme") === "dark") {
+    return "dark";
   }
+  return "light";
 }
 
 const themeSlice = createSlice({

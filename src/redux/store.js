@@ -14,35 +14,25 @@ export function loadFromStorage(key, fallback) {
     return fallback;
   }
 }
-
 const savedUserState = loadFromStorage(USER_STORAGE_KEY, {});
 const users = savedUserState.users || [];
-const account = users.find(
-  (user) => user.email === localStorage.getItem(SESSION_STORAGE_KEY),
-);
+const savedEmail = localStorage.getItem(SESSION_STORAGE_KEY);
+const account = users.find((user) => user.email === savedEmail);
 const favoritesByUser = savedUserState.favoritesByUser || {};
-
 if (!favoritesByUser.guest) {
   favoritesByUser.guest = loadFromStorage("bitebox-favorites", []);
 }
-
-const currentUser = account
-  ? {
-      name: account.name, email: account.email,
-      phone: account.phone || "", address: account.address || "",
-      role: account.role || "user",
-    }
-  : null;
+let currentUser = null;
+if (account) {
+  currentUser = { name: account.name, email: account.email, phone: account.phone || "", address: account.address || "", role: account.role || "user" };
+}
 const initialFoods = loadFromStorage("bitebox-menu", foods);
-
 const store = configureStore({
   reducer: { theme: themeReducer, user: userReducer, foods: foodsReducer },
   preloadedState: { user: { users, currentUser, favoritesByUser }, foods: initialFoods },
 });
-
 let currentTheme = store.getState().theme.mode;
 document.documentElement.dataset.theme = currentTheme;
-
 store.subscribe(() => {
   const state = store.getState();
   const { mode } = state.theme;
@@ -60,7 +50,6 @@ store.subscribe(() => {
   } else {
     localStorage.removeItem(SESSION_STORAGE_KEY);
   }
-
   if (mode !== currentTheme) {
     currentTheme = mode;
     document.documentElement.dataset.theme = mode;

@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { CheckIcon } from "../components/Icons.jsx";
-import { formatCurrency } from "../utils/formatCurrency.js";
 
 function Checkout({ cartItems, subtotal, onClearCart }) {
   const [orderPlaced, setOrderPlaced] = useState(false);
@@ -42,18 +41,18 @@ function Checkout({ cartItems, subtotal, onClearCart }) {
         <section className="checkout-items">
           {cartItems.map((item) => (
             <div key={item.id}>
-                <span><strong>{item.quantity} × {item.name}</strong><small>{formatCurrency(item.price)} each</small></span>
-                <strong>{formatCurrency(item.price * item.quantity)}</strong>
+                <span><strong>{item.quantity} × {item.name}</strong><small>₹{item.price.toLocaleString("en-IN")} each</small></span>
+                <strong>₹{(item.price * item.quantity).toLocaleString("en-IN")}</strong>
             </div>
           ))}
         </section>
         <aside className="order-summary">
           <h2>Payment summary</h2>
           <dl>
-            <div><dt>Subtotal</dt><dd>{formatCurrency(subtotal)}</dd></div>
-            <div><dt>10% off orders ₹500+</dt><dd>−{formatCurrency(discount)}</dd></div>
+            <div><dt>Subtotal</dt><dd>₹{subtotal.toLocaleString("en-IN")}</dd></div>
+            <div><dt>10% off orders ₹500+</dt><dd>−₹{discount.toLocaleString("en-IN")}</dd></div>
             <div><dt>Delivery</dt><dd>{deliveryFee === 0 ? "Free" : `₹${deliveryFee}`}</dd></div>
-            <div className="grand-total"><dt>Total due</dt><dd>{formatCurrency(total)}</dd></div>
+            <div className="grand-total"><dt>Total due</dt><dd>₹{total.toLocaleString("en-IN")}</dd></div>
           </dl>
           <button
             className="checkout-button"
