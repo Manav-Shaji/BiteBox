@@ -7,10 +7,17 @@ import Home from "./pages/Home.jsx";
 import Favorites from "./pages/Favorites.jsx";
 import FoodDetails from "./pages/FoodDetails.jsx";
 import Cart from "./pages/Cart.jsx";
-import Checkout from "./pages/Checkout.jsx";
+import FoodCheckout from "./pages/FoodCheckout.jsx";
+import OrderSuccess from "./pages/OrderSuccess.jsx";
 import Auth from "./pages/Auth.jsx";
 import Profile from "./pages/Profile.jsx";
-import Admin from "./pages/Admin.jsx";
+import RestaurantLayout from "./Layouts/RestaurantLayout.jsx";
+import DinerLayout from "./Layouts/DinerLayout.jsx";
+import RestaurantDashboard from "./Admin/RestaurantDashboard.jsx";
+import CustomerManagement from "./Admin/CustomerManagement.jsx";
+import MenuManagement from "./Admin/MenuManagement.jsx";
+import DinerDashboard from "./User/DinerDashboard.jsx";
+import MyFoodOrders from "./User/MyFoodOrders.jsx";
 import Protect from "./utils/Protect.jsx";
 import Unauthorized from "./pages/Unauthorized.jsx";
 import { CheckIcon } from "./components/Icons.jsx";
@@ -109,7 +116,14 @@ function App() {
     0,
   );
   const subtotal = cartItems.reduce(
-    (total, item) => total + item.price * item.quantity,
+    (total, item) => {
+      const currentFood = foods.find((food) => food.id === item.id);
+      return (
+        total +
+        Number(currentFood?.price ?? item.price) *
+          Number(item.quantity || 1)
+      );
+    },
     0,
   );
 
@@ -168,12 +182,16 @@ function App() {
         <Route
           path="/checkout"
           element={
-            <Checkout
+            <FoodCheckout
               cartItems={cartItems}
               subtotal={subtotal}
               onClearCart={clearCart}
             />
           }
+        />
+        <Route
+          path="/order-success/:orderId"
+          element={<OrderSuccess />}
         />
         <Route
           path="/login"
@@ -204,8 +222,33 @@ function App() {
           }
         />
         <Route path="/unauthorized" element={<Unauthorized />} />
-        <Route element={<Protect />}>
-          <Route path="/admin" element={<Admin foods={foods} />} />
+        <Route element={<Protect allowedRoles={["user", "seller", "admin"]} />}>
+          <Route element={<DinerLayout favoritesCount={favorites.length} totalQuantity={totalQuantity} />}>
+            <Route path="/account" element={<Navigate to="/account/dashboard" replace />} />
+            <Route path="/account/dashboard" element={<DinerDashboard />} />
+            <Route path="/account/orders" element={<MyFoodOrders />} />
+          </Route>
+        </Route>
+        <Route element={<Protect allowedRoles={["admin", "seller"]} />}>
+          <Route element={<RestaurantLayout favoritesCount={favorites.length} totalQuantity={totalQuantity} />}>
+            <Route
+              path="/dashboard"
+              element={<RestaurantDashboard foods={foods} />}
+            />
+            <Route
+              path="/menu/manage"
+              element={<MenuManagement foods={foods} />}
+            />
+            <Route path="/menu/add" element={<MenuManagement foods={foods} />} />
+            <Route
+              path="/menu/edit/:id"
+              element={<MenuManagement foods={foods} />}
+            />
+            <Route path="/admin" element={<Navigate to="/dashboard" replace />} />
+            <Route element={<Protect allowedRoles={["admin"]} />}>
+              <Route path="/admin/customers" element={<CustomerManagement />} />
+            </Route>
+          </Route>
         </Route>
         <Route
           path="*"
