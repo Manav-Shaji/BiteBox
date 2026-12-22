@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useDispatch } from "react-redux";
+import { useMemo, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { foodAdded, foodDeleted, foodUpdated } from "../redux/foodsSlice.js";
 
@@ -14,10 +14,23 @@ const blankFood = {
   isAvailable: true,
 };
 
-function Admin({ foods }) {
+function Admin({ foods, editingId }) {
   const dispatch = useDispatch();
+  const currentUser = useSelector((state) => state.user.currentUser);
+  const visibleFoods = useMemo(
+    () =>
+      currentUser?.role === "admin"
+        ? foods
+        : foods.filter((food) => food.sellerEmail === currentUser?.email),
+    [foods, currentUser?.email, currentUser?.role],
+  );
   const navigate = useNavigate();
-  const [editingFood, setEditingFood] = useState(null);
+  const [editingFood, setEditingFood] = useState(() =>
+    editingId
+      ? visibleFoods.find((food) => String(food.id) === String(editingId)) ||
+        null
+      : null,
+  );
   const [message, setMessage] = useState("");
 
   const handleSubmit = (event) => {
@@ -38,7 +51,7 @@ function Admin({ foods }) {
       dispatch(foodUpdated({ ...editingFood, ...food }));
       setMessage("Dish updated.");
     } else {
-      dispatch(foodAdded(food));
+      dispatch(foodAdded({ ...food, sellerEmail: currentUser?.email }));
       setMessage("Dish added to the menu.");
     }
     setEditingFood(null);
@@ -76,9 +89,9 @@ function Admin({ foods }) {
         {message && <p role="status">{message}</p>}
       </section>
       <section className="menu-section">
-        <h2>Current dishes ({foods.length})</h2>
+        <h2>Current dishes ({visibleFoods.length})</h2>
         <div className="d-grid gap-2">
-          {foods.map((food) => (
+          {visibleFoods.map((food) => (
             <article className="profile-card d-flex flex-wrap justify-content-between align-items-center gap-2" key={food.id}>
               <span><strong>{food.name}</strong> · {food.category} · ₹{food.price}</span>
               <span className="d-flex gap-2">
@@ -87,7 +100,7 @@ function Admin({ foods }) {
               </span>
             </article>
           ))}
-          {foods.length === 0 && <p>No menu items are available.</p>}
+          {visibleFoods.length === 0 && <p>No menu items are available.</p>}
         </div>
       </section>
     </main>

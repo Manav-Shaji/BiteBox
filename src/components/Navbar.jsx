@@ -64,9 +64,10 @@ function Navbar({ favoritesCount, totalQuantity }) {
           </NavLink>
           {currentUser ? (
             <>
-              {currentUser.role === "admin" && (
-                <NavLink to="/admin" onClick={closeMenu}>Manage menu</NavLink>
+              {["admin", "seller"].includes(currentUser.role) && (
+                <NavLink to="/dashboard" onClick={closeMenu}>Manage menu</NavLink>
               )}
+              <NavLink to="/account/dashboard" onClick={closeMenu}>My orders</NavLink>
               <NavLink to="/profile" onClick={closeMenu}>Account</NavLink>
               <button className="nav-logout" type="button" onClick={handleLogout}>
                 Sign out
