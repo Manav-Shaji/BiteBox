@@ -1,6 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
 
-export const DEMO_ADMIN_EMAIL = "admin@bitebox.demo";
 export const USER_ROLES = ["admin", "seller", "user"];
 export const USER_STATUSES = ["Active", "Inactive"];
 
@@ -19,7 +18,7 @@ const userSlice = createSlice({
     userRegister(state, action) {
       state.users.push({
         ...action.payload,
-        role: action.payload.email === DEMO_ADMIN_EMAIL ? "admin" : "user",
+        role: "user",
         status: "Active",
       });
     },
@@ -31,11 +30,11 @@ const userSlice = createSlice({
     },
     changeUserRole(state, action) {
       const { email, role } = action.payload;
-      if (!USER_ROLES.includes(role) || email === DEMO_ADMIN_EMAIL) {
+      if (state.currentUser?.role !== "admin" || !USER_ROLES.includes(role)) {
         return;
       }
       const account = state.users.find((item) => item.email === email);
-      if (!account) {
+      if (!account || account.role === "admin") {
         return;
       }
       account.role = role;
@@ -45,7 +44,7 @@ const userSlice = createSlice({
     },
     changeUserStatus(state, action) {
       const { email, status } = action.payload;
-      if (!USER_STATUSES.includes(status) || email === DEMO_ADMIN_EMAIL) {
+      if (state.currentUser?.role !== "admin" || !USER_STATUSES.includes(status)) {
         return;
       }
       const account = state.users.find((item) => item.email === email);
@@ -64,9 +63,12 @@ const userSlice = createSlice({
     favoriteToggled(state, action) {
       const key = getUserKey(state);
       const favorites = state.favoritesByUser[key] || [];
-      state.favoritesByUser[key] = favorites.includes(action.payload)
-        ? favorites.filter((id) => id !== action.payload)
-        : [...favorites, action.payload];
+      const foodId = action.payload;
+      if (favorites.includes(foodId)) {
+        state.favoritesByUser[key] = favorites.filter((id) => id !== foodId);
+      } else {
+        state.favoritesByUser[key] = [...favorites, foodId];
+      }
     },
     profileUpdated(state, action) {
       const { name, phone = "", address = "" } = action.payload;

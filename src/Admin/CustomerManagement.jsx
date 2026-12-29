@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { CheckCircle2 } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   changeUserRole,
@@ -10,45 +11,50 @@ function CustomerManagement() {
   const dispatch = useDispatch();
   const users = useSelector((state) => state.user.users || []);
   const [feedback, setFeedback] = useState("");
+  const feedbackTimer = useRef(null);
+  const showFeedback = (message) => {
+    setFeedback(message);
+    window.clearTimeout(feedbackTimer.current);
+    feedbackTimer.current = window.setTimeout(() => setFeedback(""), 2500);
+  };
 
   const handleRoleChange = (email, role) => {
     dispatch(changeUserRole({ email, role }));
-    setFeedback(`Updated role for ${email} to ${role}.`);
+    showFeedback(`Updated role for ${email} to ${role}.`);
   };
 
   const handleStatusToggle = (user) => {
     const nextStatus = user.status === "Inactive" ? "Active" : "Inactive";
     dispatch(changeUserStatus({ email: user.email, status: nextStatus }));
-    setFeedback(`Updated ${user.email} status to ${nextStatus}.`);
+    showFeedback(`Updated ${user.email} status to ${nextStatus}.`);
   };
 
   return (
-    <main className="page-shell" style={{ padding: "2rem" }}>
+    <main className="page-shell dashboard-page premium-accounts">
       <header className="page-heading">
         <p className="eyebrow">Administration</p>
-        <h1>Customer & staff accounts</h1>
+        <h1>Accounts</h1>
+        <p className="premium-subtitle">Manage account roles and access status.</p>
       </header>
 
       {feedback && (
-        <p role="status" style={{ marginBottom: "1rem", fontWeight: 600 }}>
-          {feedback}
-        </p>
+        <div className="premium-account-toast" role="status" aria-live="polite"><CheckCircle2 size={19} aria-hidden="true" />{feedback}</div>
       )}
 
-      <div style={{ overflowX: "auto" }}>
-        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+      <div className="premium-account-table dashboard-table-scroll">
+        <table className="dashboard-table">
           <thead>
             <tr>
-              <th style={{ textAlign: "left", padding: "0.75rem", borderBottom: "1px solid currentColor" }}>Name</th>
-              <th style={{ textAlign: "left", padding: "0.75rem", borderBottom: "1px solid currentColor" }}>Email</th>
-              <th style={{ textAlign: "left", padding: "0.75rem", borderBottom: "1px solid currentColor" }}>Role</th>
-              <th style={{ textAlign: "left", padding: "0.75rem", borderBottom: "1px solid currentColor" }}>Status</th>
+              <th >Name</th>
+              <th >Email</th>
+              <th >Role</th>
+              <th >Status</th>
             </tr>
           </thead>
           <tbody>
             {users.length === 0 ? (
               <tr>
-                <td colSpan={4} style={{ padding: "1rem", textAlign: "center" }}>
+                <td colSpan={4} className="premium-table-empty">
                   No registered accounts yet.
                 </td>
               </tr>
@@ -57,13 +63,13 @@ function CustomerManagement() {
                 const status = user.status || "Active";
                 return (
                   <tr key={user.email}>
-                    <td style={{ padding: "0.75rem", borderBottom: "1px solid rgba(128,128,128,0.25)" }}>
+                    <td >
                       {user.name || "N/A"}
                     </td>
-                    <td style={{ padding: "0.75rem", borderBottom: "1px solid rgba(128,128,128,0.25)" }}>
+                    <td >
                       {user.email}
                     </td>
-                    <td style={{ padding: "0.75rem", borderBottom: "1px solid rgba(128,128,128,0.25)" }}>
+                    <td >
                       <select
                         aria-label={`Role for ${user.email}`}
                         value={user.role || "user"}
@@ -74,19 +80,23 @@ function CustomerManagement() {
                       >
                         {USER_ROLES.map((role) => (
                           <option key={role} value={role}>
-                            {role}
+                            {role.charAt(0).toUpperCase() + role.slice(1)}
                           </option>
                         ))}
                       </select>
                     </td>
-                    <td style={{ padding: "0.75rem", borderBottom: "1px solid rgba(128,128,128,0.25)" }}>
+                    <td >
                       <button
                         type="button"
+                        className="premium-status-toggle"
+                        role="switch"
+                        aria-checked={status === "Active"}
                         disabled={user.role === "admin"}
                         onClick={() => handleStatusToggle(user)}
                         aria-label={`Toggle status for ${user.email}`}
                       >
-                        {status}
+                        <span className="premium-toggle-track" aria-hidden="true"><span /></span>
+                        <span>{status}</span>
                       </button>
                     </td>
                   </tr>

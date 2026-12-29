@@ -38,6 +38,26 @@ if (account && account.status !== "Inactive") {
   };
 }
 const initialFoods = loadFromStorage("bitebox-menu", foods);
+// Older orders did not keep the kitchen owner with the dish.
+const savedOrders = loadFromStorage("bitebox-orders", []);
+function restoreOrder(order) {
+  const items = (order.items || []).map((item) => {
+    const currentFood = initialFoods.find((food) => food.id === item.id);
+    return {
+      ...item,
+      sellerEmail: item.sellerEmail ?? currentFood?.sellerEmail ?? "",
+      orderStatus: item.orderStatus || "PLACED",
+    };
+  });
+
+  return { ...order, items };
+}
+
+const initialOrders = Array.isArray(savedOrders)
+  ? savedOrders.map(restoreOrder)
+  : [];
+
+// Each saved data group loads into its own Redux slice.
 const store = configureStore({
   reducer: {
     theme: themeReducer,
@@ -45,7 +65,7 @@ const store = configureStore({
     foods: foodsReducer,
     orders: ordersReducer,
   },
-  preloadedState: { user: { users, currentUser, favoritesByUser }, foods: initialFoods },
+  preloadedState: { user: { users, currentUser, favoritesByUser }, foods: initialFoods, orders: initialOrders },
 });
 let currentTheme = store.getState().theme.mode;
 document.documentElement.dataset.theme = currentTheme;

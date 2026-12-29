@@ -1,10 +1,119 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { ArrowUpRight, Coffee, CookingPot, Croissant, Hamburger, Heart, LayoutGrid, Leaf, Pizza, Salad, Soup, UtensilsCrossed } from "lucide-react";
+import heroFood from "../assets/auth-food.jpg";
 import SearchBar from "../components/SearchBar.jsx";
 import FilterPanel from "../components/FilterPanel.jsx";
 import SortDropdown from "../components/SortDropdown.jsx";
 import FoodSummary from "../components/FoodSummary.jsx";
 import FoodCard from "../components/FoodCard.jsx";
+
+const categories = [
+  "All",
+  "Burger",
+  "Pizza",
+  "Pasta",
+  "Salad",
+  "Dessert",
+  "Beverage",
+  "Sides",
+];
+
+const categoryIcons = {
+  All: LayoutGrid, Burger: Hamburger, Pizza, Pasta: CookingPot,
+  Salad, Dessert: Croissant, Beverage: Coffee, Sides: Soup,
+};
+
+function getFilteredFoods(foods, filters) {
+  const { search, category, foodType, availability, ratedOnly, sort } = filters;
+  let visibleFoods = [...foods];
+  if (search !== "") {
+    const searchText = search.toLowerCase().trim();
+    visibleFoods = visibleFoods.filter((food) =>
+      food.name.toLowerCase().includes(searchText),
+    );
+  }
+  if (category !== "All") {
+    visibleFoods = visibleFoods.filter((food) => food.category === category);
+  }
+  if (foodType === "Vegetarian") {
+    visibleFoods = visibleFoods.filter((food) => food.isVeg);
+  } else if (foodType === "Non-Veg") {
+    visibleFoods = visibleFoods.filter((food) => !food.isVeg);
+  } else if (foodType !== "All") {
+    visibleFoods = [];
+  }
+  if (availability !== "All") {
+    visibleFoods = visibleFoods.filter((food) => food.isAvailable);
+  }
+  if (ratedOnly) {
+    visibleFoods = visibleFoods.filter((food) => food.rating >= 4);
+  }
+
+  // Sort a copied list, so the original Redux menu is never changed here.
+  switch (sort) {
+    case "price-low":
+      return visibleFoods.sort((a, b) => a.price - b.price);
+    case "price-high":
+      return visibleFoods.sort((a, b) => b.price - a.price);
+    case "rating-high":
+      return visibleFoods.sort((a, b) => b.rating - a.rating);
+    case "rating-low":
+      return visibleFoods.sort((a, b) => a.rating - b.rating);
+    default:
+      return visibleFoods.sort((a, b) => a.id - b.id);
+  }
+}
+
+function MenuHero() {
+  return (
+    <section className="hero premium-hero">
+      <div className="hero-copy">
+        <p className="hero-edition"><UtensilsCrossed size={17} aria-hidden="true" /> THE BITEBOX TABLE</p>
+        <h1>Good food.<br />Better days.</h1>
+        <p>Explore satisfying bites, save the dishes you love, and put together a meal worth sharing.</p>
+        <div className="hero-actions">
+          <a className="primary-link" href="#menu">Explore menu <ArrowUpRight size={17} aria-hidden="true" /></a>
+          <Link className="secondary-link" to="/favorites"><Heart size={16} aria-hidden="true" /> Saved dishes</Link>
+        </div>
+      </div>
+      <div className="hero-image">
+        <img
+          src={heroFood}
+          alt="A varied table of freshly prepared dishes"
+          width="1100"
+          height="733"
+          fetchPriority="high"
+          decoding="async"
+        />
+        <span className="hero-photo-note"><Leaf size={16} aria-hidden="true" /> Find your next favourite</span>
+      </div>
+    </section>
+  );
+}
+
+function CategoryNav({ category, onCategoryChange }) {
+  return (
+    <nav className="category-nav" aria-label="Food categories">
+      {categories.map((item) => {
+        const Icon = categoryIcons[item];
+        const isSelected = category === item;
+        return (
+          <button
+            key={item}
+            type="button"
+            className={isSelected ? "category-link active" : "category-link"}
+            aria-pressed={isSelected}
+            onClick={() => onCategoryChange(item)}
+          >
+            <Icon size={19} aria-hidden="true" />
+            {item}
+          </button>
+        );
+      })}
+    </nav>
+  );
+}
 
 function Home({ foods, favorites, onToggleFavorite, onAddToCart }) {
   const [search, setSearch] = useState("");
@@ -23,102 +132,27 @@ function Home({ foods, favorites, onToggleFavorite, onAddToCart }) {
     setSort("default");
   };
 
-  const categories = [
-    "All",
-    "Burger",
-    "Pizza",
-    "Pasta",
-    "Salad",
-    "Dessert",
-    "Beverage",
-    "Sides",
-  ];
-
-  let visibleFoods = [...foods];
-  if (search !== "") {
-    const searchText = search.toLowerCase().trim();
-    visibleFoods = visibleFoods.filter((food) =>
-      food.name.toLowerCase().includes(searchText),
-    );
-  }
-  if (category !== "All") {
-    visibleFoods = visibleFoods.filter((food) => food.category === category);
-  }
-  if (foodType === "Vegetarian") {
-    visibleFoods = visibleFoods.filter((food) => food.isVeg);
-  }
-  if (foodType === "Non-Veg") {
-    visibleFoods = visibleFoods.filter((food) => !food.isVeg);
-  } else if (foodType !== "All" && foodType !== "Vegetarian") {
-    visibleFoods = [];
-  }
-  if (availability !== "All") {
-    visibleFoods = visibleFoods.filter((food) => food.isAvailable);
-  }
-  if (ratedOnly) {
-    visibleFoods = visibleFoods.filter((food) => food.rating >= 4);
-  }
-
-  let compareFoods = (foodA, foodB) => foodA.id - foodB.id;
-  if (sort === "price-low") {
-    compareFoods = (foodA, foodB) => foodA.price - foodB.price;
-  } else if (sort === "price-high") {
-    compareFoods = (foodA, foodB) => foodB.price - foodA.price;
-  } else if (sort === "rating-high") {
-    compareFoods = (foodA, foodB) => foodB.rating - foodA.rating;
-  } else if (sort === "rating-low") {
-    compareFoods = (foodA, foodB) => foodA.rating - foodB.rating;
-  }
-  visibleFoods.sort(compareFoods);
+  const visibleFoods = getFilteredFoods(foods, {
+    search, category, foodType, availability, ratedOnly, sort,
+  });
 
   return (
-    <main>
-      <section className="hero">
-        <div className="hero-copy">
-          <p className="eyebrow">The BiteBox menu</p>
-          <h1>Good food, ready to order</h1>
-          <p>Find a dish, save your favorites, and put together an order for the table.</p>
-          <div className="hero-actions">
-            <a className="primary-link" href="#menu">Browse the menu</a>
-            <Link className="secondary-link" to="/favorites">Saved dishes</Link>
-          </div>
-        </div>
-        <div className="hero-image">
-          <img
-            src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1200&q=88"
-            alt="A varied table of freshly prepared dishes"
-            width="1200"
-            height="800"
-            fetchPriority="high"
-            decoding="async"
-          />
-        </div>
-      </section>
+    <main className="premium-home">
+      <MenuHero />
 
       <section className="menu-section" id="menu">
         <div className="menu-heading">
           <div>
-            <p className="eyebrow">Browse by category</p>
-            <h2>Find your dish</h2>
+            <p className="eyebrow">EXPLORE THE MENU</p>
+            <h2>What are you craving?</h2>
+            <p className="premium-subtitle">Browse by category or find the perfect dish.</p>
           </div>
           <span className="result-count" aria-live="polite" aria-atomic="true">
             {visibleFoods.length} dishes
           </span>
         </div>
         <FoodSummary foods={foods} />
-        <nav className="category-nav" aria-label="Food categories">
-          {categories.map((item) => (
-            <button
-              key={item}
-              type="button"
-              className={category === item ? "category-link active" : "category-link"}
-              aria-pressed={category === item}
-              onClick={() => setCategory(item)}
-            >
-              {item}
-            </button>
-          ))}
-        </nav>
+        <CategoryNav category={category} onCategoryChange={setCategory} />
         <div className="toolbar">
           <SearchBar search={search} onSearchChange={setSearch} />
           <FilterPanel

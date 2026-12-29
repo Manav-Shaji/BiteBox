@@ -2,15 +2,13 @@ import { Outlet } from "react-router-dom";
 import RestaurantNavbar from "../Admin/components/RestaurantNavbar.jsx";
 import RestaurantSideNavbar from "../Admin/components/RestaurantSideNavbar.jsx";
 
-function RestaurantLayout(props) {
+function RestaurantLayout() {
   return (
-    <div>
-      <RestaurantNavbar {...props} />
-      <div style={{ display: "flex", minHeight: "70vh" }}>
-        <RestaurantSideNavbar />
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <Outlet />
-        </div>
+    <div className="dashboard-layout">
+      <RestaurantSideNavbar />
+      <div className="dashboard-content">
+        <RestaurantNavbar />
+        <Outlet />
       </div>
     </div>
   );

@@ -1,33 +1,20 @@
-import { NavLink } from "react-router-dom";
+import { Heart, House, LayoutDashboard, ShoppingBag } from "lucide-react";
+import DashboardSidebar from "../../components/DashboardSidebar.jsx";
+import { useSelector } from "react-redux";
 
 function DinerSideNavbar() {
+  const user = useSelector((state) => state.user.currentUser);
   const links = [
-    { to: "/account/dashboard", label: "My dashboard" },
-    { to: "/account/orders", label: "Food orders" },
-    { to: "/favorites", label: "Favorites" },
-    { to: "/profile", label: "Profile" },
+    { to: "/account/dashboard", label: "My Dashboard", icon: LayoutDashboard },
+    { to: "/account/orders", label: "My Orders", icon: ShoppingBag },
+    { to: "/favorites", label: "Favorites", icon: Heart },
+    ...(["admin", "seller"].includes(user?.role)
+      ? [{ to: "/dashboard", label: "Restaurant dashboard", icon: LayoutDashboard }]
+      : []),
+    { to: "/", label: "Back to menu", icon: House, end: true },
   ];
 
-  return (
-    <aside
-      style={{
-        minWidth: "200px",
-        padding: "1.25rem",
-        borderRight: "1px solid rgba(128,128,128,0.25)",
-      }}
-    >
-      <nav
-        aria-label="Diner navigation"
-        style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}
-      >
-        {links.map(({ to, label }) => (
-          <NavLink key={to} to={to}>
-            {label}
-          </NavLink>
-        ))}
-      </nav>
-    </aside>
-  );
+  return <DashboardSidebar links={links} label="Diner navigation" id="diner-sidebar-navigation" />;
 }
 
 export default DinerSideNavbar;

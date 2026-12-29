@@ -1,0 +1,270 @@
+/* Auth pages use the same warm palette as the BiteBox menu. */
+.page-shell.bitebox-auth-page {
+  width: min(1000px, calc(100% - 48px));
+  flex: 1;
+  display: grid;
+  align-items: center;
+  margin: 0 auto;
+  padding: 30px 0 38px;
+}
+.bitebox-auth-layout {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 18px 55px rgb(31 27 22 / 9%);
+}
+.bitebox-auth-story {
+  position: relative;
+  min-height: 430px;
+  align-self: stretch;
+  margin: 14px 0 14px 14px;
+  border-radius: 13px;
+  display: flex;
+  isolation: isolate;
+  background: #2d261e;
+  color: #fff9ef;
+  overflow: hidden;
+}
+.bitebox-auth-photo,
+.bitebox-auth-shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 48% 50%;
+  z-index: -1;
+}
+.bitebox-auth-shade {
+  background: linear-gradient(180deg, rgb(26 19 13 / 57%) 0%, rgb(26 19 13 / 13%) 28%, rgb(26 19 13 / 5%) 38%, rgb(26 19 13 / 88%) 100%);
+}
+.bitebox-auth-story-content {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 30px;
+  padding: clamp(22px, 3vw, 32px);
+}
+.bitebox-auth-edition {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 12px;
+  background: rgb(30 25 19 / 58%);
+  border: 1px solid rgb(255 249 239 / 35%);
+  border-radius: 6px;
+  color: #fff9ef;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+}
+.bitebox-auth-kicker {
+  color: #ffd4af;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  margin: 0 0 10px;
+}
+.bitebox-auth-story h2 {
+  max-width: 420px;
+  margin: 0 0 16px;
+  font: 500 clamp(38px, 4.4vw, 60px)/.98 var(--font-display);
+  letter-spacing: -.045em;
+}
+.bitebox-auth-story h2 + p {
+  max-width: 360px;
+  margin: 0;
+  color: #fff5e9;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.bitebox-auth-perks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid rgb(255 249 239 / 29%);
+  color: #fff5e9;
+  font-size: 13px;
+}
+.bitebox-auth-perks span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.bitebox-auth-panel.account-panel {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  border-radius: 0;
+  padding: clamp(26px, 3.2vw, 42px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.bitebox-auth-back {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  margin-bottom: 18px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+}
+.bitebox-auth-back:hover { color: var(--accent); }
+.bitebox-auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 18px;
+}
+.bitebox-auth-brand .brand-mark {
+  width: 42px;
+  height: 42px;
+  border-radius: 9px;
+  font-size: 24px;
+}
+.bitebox-auth-brand small {
+  display: block;
+  margin-top: 3px;
+  color: var(--text-muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .1em;
+}
+.bitebox-auth-heading .eyebrow { margin: 0 0 10px; }
+.bitebox-auth-heading h1 {
+  font: 500 clamp(32px, 3.3vw, 44px)/1.05 var(--font-display);
+  letter-spacing: -.035em;
+  margin: 0 0 12px;
+}
+.bitebox-auth-heading .account-description {
+  max-width: 390px;
+  margin-bottom: 27px;
+  font-size: 14px;
+}
+.bitebox-auth-form { gap: 16px; }
+.bitebox-auth-field { display: grid; gap: 7px; }
+.bitebox-auth-form label {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 650;
+}
+.bitebox-auth-input {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  min-width: 0;
+  padding: 0 12px;
+  gap: 9px;
+  background: var(--page);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--text-muted);
+  transition: border-color 150ms var(--ease), box-shadow 150ms var(--ease);
+}
+.bitebox-auth-input:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.bitebox-auth-input > svg { flex: 0 0 auto; }
+.bitebox-auth-form .bitebox-auth-input input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  padding: 12px 0;
+  font-size: 14px;
+}
+.bitebox-auth-form .bitebox-auth-input input:focus { outline: none; }
+.bitebox-auth-form .bitebox-auth-input input::placeholder { color: var(--text-muted); }
+.bitebox-auth-visibility {
+  display: grid;
+  place-items: center;
+  flex: 0 0 32px;
+  min-width: 32px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.bitebox-auth-visibility:hover { color: var(--accent); background: var(--surface-raised); }
+.bitebox-auth-feedback {
+  padding: 12px 14px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 13px;
+}
+.bitebox-auth-submit.checkout-button {
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 5px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 15px;
+  font-weight: 650;
+}
+.bitebox-auth-submit.checkout-button:hover { background: var(--accent-hover); }
+.bitebox-auth-switch { font-size: 14px; margin: 22px 0 0; }
+.bitebox-auth-switch a { text-decoration-thickness: 1px; }
+@media (min-width: 1000px) {
+  .bitebox-auth-layout.is-registering .bitebox-auth-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 12px;
+  }
+  .bitebox-auth-layout.is-registering .bitebox-auth-feedback,
+  .bitebox-auth-layout.is-registering .bitebox-auth-submit {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 900px) {
+  .page-shell.bitebox-auth-page { width: min(760px, calc(100% - 32px)); padding: 28px 0 48px; }
+  .bitebox-auth-layout { grid-template-columns: 1fr; }
+  .bitebox-auth-story { min-height: 220px; max-height: 260px; margin: 12px 12px 0; }
+  .bitebox-auth-story-content { padding: 18px 24px; gap: 20px; }
+  .bitebox-auth-story h2 { font-size: clamp(38px, 7vw, 58px); }
+  .bitebox-auth-story h2 br { display: none; }
+  .bitebox-auth-story h2 + p { max-width: 440px; font-size: 14px; }
+  .bitebox-auth-perks { margin-top: 18px; padding-top: 12px; }
+  .bitebox-auth-panel.account-panel { padding: 32px clamp(24px, 8vw, 62px); }
+}
+@media (max-width: 480px) {
+  .page-shell.bitebox-auth-page { width: calc(100% - 24px); padding: 14px 0 36px; }
+  .bitebox-auth-layout { border-radius: 14px; }
+  .bitebox-auth-story { min-height: 172px; max-height: 200px; margin: 8px 8px 0; }
+  .bitebox-auth-story-content { padding: 14px; gap: 12px; }
+  .bitebox-auth-edition { font-size: 9px; padding: 7px 9px; }
+  .bitebox-auth-kicker { font-size: 10px; }
+  .bitebox-auth-story h2 { font-size: 32px; margin-bottom: 0; }
+  .bitebox-auth-story h2 + p { display: none; }
+  .bitebox-auth-perks { display: none; }
+  .bitebox-auth-panel.account-panel { padding: 25px 20px 28px; }
+  .bitebox-auth-back { margin-bottom: 18px; }
+  .bitebox-auth-brand { margin-bottom: 20px; }
+  .bitebox-auth-heading .account-description { margin-bottom: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bitebox-auth-input { transition: none; }
+}

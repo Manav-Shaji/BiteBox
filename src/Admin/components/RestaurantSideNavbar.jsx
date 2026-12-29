@@ -1,36 +1,20 @@
 import { useSelector } from "react-redux";
-import { NavLink } from "react-router-dom";
+import { House, LayoutDashboard, ShoppingBag, Utensils, UsersRound } from "lucide-react";
+import DashboardSidebar from "../../components/DashboardSidebar.jsx";
 
 function RestaurantSideNavbar() {
   const currentUser = useSelector((state) => state.user.currentUser);
   const links = [
-    { to: "/dashboard", label: "Dashboard" },
-    { to: "/menu/manage", label: "Menu items" },
+    { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+    { to: "/menu/manage", label: "Menu items", icon: Utensils },
+    { to: "/account/orders", label: "My Orders", icon: ShoppingBag },
     ...(currentUser?.role === "admin"
-      ? [{ to: "/admin/customers", label: "Customers" }]
+      ? [{ to: "/admin/customers", label: "Accounts", icon: UsersRound }]
       : []),
+    { to: "/", label: "Back to menu", icon: House, end: true },
   ];
 
-  return (
-    <aside
-      style={{
-        minWidth: "200px",
-        padding: "1.25rem",
-        borderRight: "1px solid rgba(128,128,128,0.25)",
-      }}
-    >
-      <nav
-        aria-label="Restaurant administration"
-        style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}
-      >
-        {links.map(({ to, label }) => (
-          <NavLink key={to} to={to}>
-            {label}
-          </NavLink>
-        ))}
-      </nav>
-    </aside>
-  );
+  return <DashboardSidebar links={links} label="Restaurant administration" id="restaurant-sidebar-navigation" />;
 }
 
 export default RestaurantSideNavbar;

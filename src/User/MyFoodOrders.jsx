@@ -1,15 +1,14 @@
 import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
+import { getCustomerOrders, getOrderStatus } from "../utils/orderDetails.js";
 
 function MyFoodOrders() {
   const currentUser = useSelector((state) => state.user.currentUser);
   const orders = useSelector((state) => state.orders || []);
-  const userOrders = orders
-    .filter((order) => order.userEmail === currentUser?.email)
-    .sort((a, b) => new Date(b.date) - new Date(a.date));
+  const userOrders = getCustomerOrders(orders, currentUser);
 
   return (
-    <main className="page-shell" style={{ padding: "2rem" }}>
+    <main className="page-shell dashboard-page premium-orders-page">
       <header className="page-heading">
         <p className="eyebrow">My BiteBox</p>
         <h1>My food orders</h1>
@@ -26,7 +25,7 @@ function MyFoodOrders() {
       ) : (
         <div style={{ display: "grid", gap: "1.25rem" }}>
           {userOrders.map((order) => (
-            <section key={order.id} className="order-summary">
+            <section key={order.id} className="order-summary premium-order-card">
               <div
                 style={{
                   display: "flex",
@@ -39,6 +38,7 @@ function MyFoodOrders() {
                 <div>
                   <strong>{order.id}</strong>
                   <div>{new Date(order.date).toLocaleString("en-IN")}</div>
+                  <div>Status: {getOrderStatus(order.items)}</div>
                 </div>
                 <div>
                   <span>{order.totalItems} items · </span>
@@ -52,7 +52,7 @@ function MyFoodOrders() {
                     style={{ display: "flex", justifyContent: "space-between" }}
                   >
                     <span>
-                      {item.quantity} × {item.name}
+                      {item.quantity} × {item.name} · {item.orderStatus || "PLACED"}
                     </span>
                     <span>
                       ₹{(item.price * item.quantity).toLocaleString("en-IN")}
@@ -60,6 +60,10 @@ function MyFoodOrders() {
                   </li>
                 ))}
               </ul>
+              <div className="dashboard-order-details">
+                <div>Delivery: {order.deliveryDetails?.address || "Not recorded"}</div>
+                <div>Payment: {order.paymentMethod || "Not recorded"}</div>
+              </div>
             </section>
           ))}
         </div>

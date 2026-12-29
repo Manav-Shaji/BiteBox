@@ -1,16 +1,14 @@
 import { Outlet } from "react-router-dom";
-import Navbar from "../components/Navbar.jsx";
+import DashboardNavbar from "../components/DashboardNavbar.jsx";
 import DinerSideNavbar from "../User/components/DinerSideNavbar.jsx";
 
-function DinerLayout(props) {
+function DinerLayout() {
   return (
-    <div>
-      <Navbar {...props} />
-      <div style={{ display: "flex", minHeight: "70vh" }}>
-        <DinerSideNavbar />
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <Outlet />
-        </div>
+    <div className="dashboard-layout">
+      <DinerSideNavbar />
+      <div className="dashboard-content">
+        <DashboardNavbar />
+        <Outlet />
       </div>
     </div>
   );

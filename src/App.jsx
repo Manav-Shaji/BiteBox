@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { Link, Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import Navbar from "./components/Navbar.jsx";
 import Footer from "./components/Footer.jsx";
@@ -25,6 +25,16 @@ import { favoriteToggled } from "./redux/userSlice.js";
 import { loadFromStorage } from "./redux/store.js";
 
 const CART_STORAGE_KEY = "bitebox-cart";
+
+function PublicLayout({ favoritesCount, totalQuantity }) {
+  return (
+    <div className="public-layout">
+      <Navbar favoritesCount={favoritesCount} totalQuantity={totalQuantity} />
+      <Outlet />
+      <Footer />
+    </div>
+  );
+}
 
 function App() {
   const { pathname } = useLocation();
@@ -67,34 +77,46 @@ function App() {
       return false;
     }
 
-    const existingItem = cartItems.find((item) => item.id === food.id);
-    const nextCart = existingItem
-      ? cartItems.map((item) =>
-          item.id === food.id
-            ? { ...item, quantity: item.quantity + quantity }
-            : item,
-        )
-      : [...cartItems, { ...food, quantity }];
+    setCartItems((items) => {
+      const existingItem = items.find((item) => item.id === food.id);
+      if (!existingItem) {
+        return [...items, { ...food, quantity }];
+      }
 
-    setCartItems(nextCart);
+      // The dish is already in the cart, so increase that row's quantity.
+      return items.map((item) => {
+        if (item.id === food.id) {
+          return { ...item, quantity: item.quantity + quantity };
+        }
+        return item;
+      });
+    });
     showCartNotice(`${quantity} × ${food.name} added to cart`);
     return true;
   };
 
   const increaseQuantity = (id) => {
-    const nextCart = cartItems.map((item) =>
-      item.id === id ? { ...item, quantity: item.quantity + 1 } : item,
+    setCartItems((items) =>
+      items.map((item) => {
+        if (item.id === id) {
+          return { ...item, quantity: item.quantity + 1 };
+        }
+        return item;
+      }),
     );
-    setCartItems(nextCart);
   };
 
   const decreaseQuantity = (id) => {
-    const nextCart = cartItems
-      .map((item) =>
-        item.id === id ? { ...item, quantity: item.quantity - 1 } : item,
-      )
-      .filter((item) => item.quantity > 0);
-    setCartItems(nextCart);
+    setCartItems((items) => {
+      const updatedItems = items.map((item) => {
+        if (item.id === id) {
+          return { ...item, quantity: item.quantity - 1 };
+        }
+        return item;
+      });
+      // A dish with quantity zero is no longer in the cart.
+      return updatedItems.filter((item) => item.quantity > 0);
+    });
   };
 
   const removeFromCart = (id) => {
@@ -118,119 +140,126 @@ function App() {
   const subtotal = cartItems.reduce(
     (total, item) => {
       const currentFood = foods.find((food) => food.id === item.id);
-      return (
-        total +
-        Number(currentFood?.price ?? item.price) *
-          Number(item.quantity || 1)
-      );
+      const price = Number(currentFood?.price ?? item.price);
+      const quantity = Number(item.quantity || 1);
+      return total + price * quantity;
     },
     0,
   );
 
   return (
     <>
-      <Navbar favoritesCount={favorites.length} totalQuantity={totalQuantity} />
       <Routes>
-        <Route
-          path="/"
-          element={
-            <Home
-              foods={foods}
-              favorites={favorites}
-              onToggleFavorite={toggleFavorite}
-              onAddToCart={addToCart}
+        <Route element={<PublicLayout favoritesCount={favorites.length} totalQuantity={totalQuantity} />}>
+          <Route
+            path="/"
+            element={
+              <Home
+                foods={foods}
+                favorites={favorites}
+                onToggleFavorite={toggleFavorite}
+                onAddToCart={addToCart}
+              />
+            }
+          />
+          <Route
+            path="/favorites"
+            element={
+              <Favorites
+                foods={foods}
+                favorites={favorites}
+                onToggleFavorite={toggleFavorite}
+                onAddToCart={addToCart}
+              />
+            }
+          />
+          <Route
+            path="/food/:id"
+            element={
+              <FoodDetails
+                foods={foods}
+                key={pathname}
+                favorites={favorites}
+                onToggleFavorite={toggleFavorite}
+                onAddToCart={addToCart}
+              />
+            }
+          />
+          <Route
+            path="/cart"
+            element={
+              <Cart
+                cartItems={cartItems}
+                distinctItemCount={distinctItemCount}
+                totalQuantity={totalQuantity}
+                subtotal={subtotal}
+                onIncreaseQuantity={increaseQuantity}
+                onDecreaseQuantity={decreaseQuantity}
+                onRemoveFromCart={removeFromCart}
+              />
+            }
+          />
+          <Route element={<Protect allowedRoles={["user", "seller", "admin"]} />}>
+            <Route
+              path="/checkout"
+              element={
+                <FoodCheckout
+                  cartItems={cartItems}
+                  subtotal={subtotal}
+                  onClearCart={clearCart}
+                />
+              }
             />
-          }
-        />
-        <Route
-          path="/favorites"
-          element={
-            <Favorites
-              foods={foods}
-              favorites={favorites}
-              onToggleFavorite={toggleFavorite}
-              onAddToCart={addToCart}
-            />
-          }
-        />
-        <Route
-          path="/food/:id"
-          element={
-            <FoodDetails
-              foods={foods}
-              key={pathname}
-              favorites={favorites}
-              onToggleFavorite={toggleFavorite}
-              onAddToCart={addToCart}
-            />
-          }
-        />
-        <Route
-          path="/cart"
-          element={
-            <Cart
-              cartItems={cartItems}
-              distinctItemCount={distinctItemCount}
-              totalQuantity={totalQuantity}
-              subtotal={subtotal}
-              onIncreaseQuantity={increaseQuantity}
-              onDecreaseQuantity={decreaseQuantity}
-              onRemoveFromCart={removeFromCart}
-            />
-          }
-        />
-        <Route
-          path="/checkout"
-          element={
-            <FoodCheckout
-              cartItems={cartItems}
-              subtotal={subtotal}
-              onClearCart={clearCart}
-            />
-          }
-        />
-        <Route
-          path="/order-success/:orderId"
-          element={<OrderSuccess />}
-        />
-        <Route
-          path="/login"
-          element={
-            <Auth
-              key="login"
-              isRegistering={false}
-            />
-          }
-        />
-        <Route
-          path="/register"
-          element={
-            <Auth
-              key="register"
-              isRegistering
-            />
-          }
-        />
-        <Route
-          path="/profile"
-          element={
-            currentUser ? (
-              <Profile user={currentUser} favoriteCount={favorites.length} />
-            ) : (
-              <Navigate to="/login" replace />
-            )
-          }
-        />
-        <Route path="/unauthorized" element={<Unauthorized />} />
+            <Route path="/order-success/:orderId" element={<OrderSuccess />} />
+          </Route>
+          <Route
+            path="/login"
+            element={
+              <Auth
+                key="login"
+                isRegistering={false}
+              />
+            }
+          />
+          <Route
+            path="/register"
+            element={
+              <Auth
+                key="register"
+                isRegistering
+              />
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              currentUser ? (
+                <Profile user={currentUser} favoriteCount={favorites.length} />
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            }
+          />
+          <Route path="/unauthorized" element={<Unauthorized />} />
+          <Route
+            path="*"
+            element={
+              <main className="page-shell empty-state">
+                <h1>Page not found</h1>
+                <Link className="primary-link" to="/">Back to menu</Link>
+              </main>
+            }
+          />
+        </Route>
         <Route element={<Protect allowedRoles={["user", "seller", "admin"]} />}>
-          <Route element={<DinerLayout favoritesCount={favorites.length} totalQuantity={totalQuantity} />}>
+          <Route element={<DinerLayout />}>
             <Route path="/account" element={<Navigate to="/account/dashboard" replace />} />
             <Route path="/account/dashboard" element={<DinerDashboard />} />
             <Route path="/account/orders" element={<MyFoodOrders />} />
           </Route>
         </Route>
         <Route element={<Protect allowedRoles={["admin", "seller"]} />}>
-          <Route element={<RestaurantLayout favoritesCount={favorites.length} totalQuantity={totalQuantity} />}>
+          <Route element={<RestaurantLayout />}>
             <Route
               path="/dashboard"
               element={<RestaurantDashboard foods={foods} />}
@@ -242,7 +271,7 @@ function App() {
             <Route path="/menu/add" element={<MenuManagement foods={foods} />} />
             <Route
               path="/menu/edit/:id"
-              element={<MenuManagement foods={foods} />}
+              element={<MenuManagement key={pathname} foods={foods} />}
             />
             <Route path="/admin" element={<Navigate to="/dashboard" replace />} />
             <Route element={<Protect allowedRoles={["admin"]} />}>
@@ -250,15 +279,6 @@ function App() {
             </Route>
           </Route>
         </Route>
-        <Route
-          path="*"
-          element={
-            <main className="page-shell empty-state">
-              <h1>Page not found</h1>
-              <Link className="primary-link" to="/">Back to menu</Link>
-            </main>
-          }
-        />
       </Routes>
       {cartNotice && (
         <div className="cart-notice" role="status" aria-live="polite">
@@ -266,7 +286,6 @@ function App() {
           <span>{cartNotice}</span>
         </div>
       )}
-      <Footer />
     </>
   );
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { HeartIcon, StarIcon } from "./Icons.jsx";
+import { ShoppingBag } from "lucide-react";
 
 const fallbackImage =
   "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=900&q=85";
@@ -19,6 +20,12 @@ function FoodCard({ food, isFavorite, onToggleFavorite, onAddToCart }) {
     event.currentTarget.onerror = null;
     event.currentTarget.src = fallbackImage;
   };
+
+  function handleAddToCart() {
+    if (onAddToCart(food, quantity)) {
+      setWasAdded(true);
+    }
+  }
 
   let addButtonText = "Unavailable";
   if (food.isAvailable && wasAdded) {
@@ -49,6 +56,7 @@ function FoodCard({ food, isFavorite, onToggleFavorite, onAddToCart }) {
         >
           <HeartIcon filled={isFavorite} />
         </button>
+        <span className="food-photo-rating rating"><StarIcon />{food.rating.toFixed(1)}</span>
       </div>
       <div className="food-card-body">
         <div className="food-card-overline">
@@ -62,12 +70,9 @@ function FoodCard({ food, isFavorite, onToggleFavorite, onAddToCart }) {
         <p className="food-description">{food.description}</p>
         <div className="food-meta">
           <strong>₹{food.price.toLocaleString("en-IN")}</strong>
-          <span className="rating"><StarIcon />{food.rating.toFixed(1)}</span>
+          <span className={food.isAvailable ? "card-availability available" : "card-availability unavailable"}>{food.isAvailable ? "Available" : "Unavailable"}</span>
         </div>
-        <p className={food.isAvailable ? "availability available" : "availability unavailable"}>
-          <span aria-hidden="true" />
-          {food.isAvailable ? "Available" : "Currently unavailable"}
-        </p>
+
         <div className="card-actions">
           <div className="quantity-selector" role="group" aria-label={`Quantity for ${food.name}`}>
             <button
@@ -92,13 +97,9 @@ function FoodCard({ food, isFavorite, onToggleFavorite, onAddToCart }) {
             className="add-button"
             type="button"
             disabled={!food.isAvailable}
-            onClick={() => {
-              if (onAddToCart(food, quantity)) {
-                setWasAdded(true);
-              }
-            }}
+            onClick={handleAddToCart}
           >
-            {addButtonText}
+            <ShoppingBag size={16} aria-hidden="true" /> {addButtonText}
           </button>
         </div>
       </div>

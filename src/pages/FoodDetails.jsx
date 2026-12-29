@@ -19,8 +19,10 @@ function FoodDetails({ foods, favorites, onToggleFavorite, onAddToCart }) {
     );
   }
 
+  const isFavorite = favorites.includes(food.id);
+
   return (
-    <main className="detail-page">
+    <main className="detail-page premium-page">
       <Link className="back-link" to="/"><ArrowLeftIcon /> Back to menu</Link>
       <div className="detail-layout">
         <img
@@ -71,12 +73,12 @@ function FoodDetails({ foods, favorites, onToggleFavorite, onAddToCart }) {
             <button
               className="favorite-detail"
               type="button"
-              aria-pressed={favorites.includes(food.id)}
-              aria-label={favorites.includes(food.id) ? "Remove from favorites" : "Save to favorites"}
+              aria-pressed={isFavorite}
+              aria-label={isFavorite ? "Remove from favorites" : "Save to favorites"}
               onClick={() => onToggleFavorite(food.id)}
             >
-              <HeartIcon filled={favorites.includes(food.id)} />
-              {favorites.includes(food.id) ? "Saved" : "Save"}
+              <HeartIcon filled={isFavorite} />
+              {isFavorite ? "Saved" : "Save"}
             </button>
           </div>
         </div>

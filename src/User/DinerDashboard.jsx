@@ -1,12 +1,12 @@
 import { Link } from "react-router-dom";
+import { CircleX, IndianRupee, Package, ShoppingBag } from "lucide-react";
 import { useSelector } from "react-redux";
+import { getCustomerOrders, getOrderStatus } from "../utils/orderDetails.js";
 
 function DinerDashboard() {
   const currentUser = useSelector((state) => state.user.currentUser);
   const orders = useSelector((state) => state.orders || []);
-  const userOrders = orders
-    .filter((order) => order.userEmail === currentUser?.email)
-    .sort((a, b) => new Date(b.date) - new Date(a.date));
+  const userOrders = getCustomerOrders(orders, currentUser);
 
   const totalOrders = userOrders.length;
   const totalItems = userOrders.reduce(
@@ -17,33 +17,35 @@ function DinerDashboard() {
     (sum, order) => sum + Number(order.totalAmount || 0),
     0,
   );
+  const cancelledOrders = userOrders.filter((order) => getOrderStatus(order.items) === "CANCELLED").length;
   const recentOrders = userOrders.slice(0, 3);
 
   return (
-    <main className="page-shell" style={{ padding: "2rem" }}>
+    <main className="page-shell dashboard-page">
       <header className="page-heading">
         <p className="eyebrow">My BiteBox</p>
         <h1>Diner dashboard</h1>
       </header>
 
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
-          gap: "1rem",
-          marginBottom: "1.5rem",
-        }}
-      >
+      <div className="dashboard-metrics premium-diner-metrics">
         <div className="order-summary">
+          <ShoppingBag className="premium-metric-icon" size={20} aria-hidden="true" />
           <p className="eyebrow">Total orders</p>
           <strong style={{ fontSize: "1.75rem" }}>{totalOrders}</strong>
         </div>
         <div className="order-summary">
+          <CircleX className="premium-metric-icon" size={20} aria-hidden="true" />
+          <p className="eyebrow">Cancelled orders</p>
+          <strong style={{ fontSize: "1.75rem" }}>{cancelledOrders}</strong>
+        </div>
+        <div className="order-summary">
+          <Package className="premium-metric-icon" size={20} aria-hidden="true" />
           <p className="eyebrow">Dishes ordered</p>
           <strong style={{ fontSize: "1.75rem" }}>{totalItems}</strong>
         </div>
         <div className="order-summary">
-          <p className="eyebrow">Total spent</p>
+          <IndianRupee className="premium-metric-icon" size={20} aria-hidden="true" />
+          <p className="eyebrow">Total order value</p>
           <strong style={{ fontSize: "1.75rem" }}>
             ₹{totalSpent.toLocaleString("en-IN")}
           </strong>
@@ -86,6 +88,7 @@ function DinerDashboard() {
                 <div>
                   <strong>{order.id}</strong>
                   <div>{new Date(order.date).toLocaleString("en-IN")}</div>
+                  <div>Status: {getOrderStatus(order.items)}</div>
                 </div>
                 <div>
                   <span>{order.totalItems} items · </span>
