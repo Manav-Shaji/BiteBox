@@ -7,9 +7,12 @@ import {
   USER_ROLES,
 } from "../redux/userSlice.js";
 
+
+const EMPTY_LIST = [];
+
 function CustomerManagement() {
   const dispatch = useDispatch();
-  const users = useSelector((state) => state.user.users || []);
+  const users = useSelector((state) => state.user.users || EMPTY_LIST);
   const [feedback, setFeedback] = useState("");
   const feedbackTimer = useRef(null);
   const showFeedback = (message) => {

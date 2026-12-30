@@ -20,6 +20,7 @@ function CartItem({
           event.currentTarget.onerror = null;
           event.currentTarget.src = fallbackImage;
         }}
+        loading="lazy" decoding="async"
       />
       <div className="cart-item-copy">
         <p>{item.category}</p>

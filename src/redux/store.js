@@ -69,24 +69,35 @@ const store = configureStore({
 });
 let currentTheme = store.getState().theme.mode;
 document.documentElement.dataset.theme = currentTheme;
+// Save only the data that changed after an action.
+let previousState = null;
+
 store.subscribe(() => {
   const state = store.getState();
   const { mode } = state.theme;
-  localStorage.setItem("theme", mode);
-  localStorage.setItem("bitebox-menu", JSON.stringify(state.foods));
-  localStorage.setItem("bitebox-orders", JSON.stringify(state.orders));
-  localStorage.setItem(
-    USER_STORAGE_KEY,
-    JSON.stringify({
-      users: state.user.users,
-      favoritesByUser: state.user.favoritesByUser,
-    }),
-  );
-  if (state.user.currentUser) {
-    localStorage.setItem(SESSION_STORAGE_KEY, state.user.currentUser.email);
-  } else {
-    localStorage.removeItem(SESSION_STORAGE_KEY);
+  if (state.theme !== previousState?.theme) {
+    localStorage.setItem("theme", mode);
   }
+  if (state.foods !== previousState?.foods) {
+    localStorage.setItem("bitebox-menu", JSON.stringify(state.foods));
+  }
+  if (state.orders !== previousState?.orders) {
+    localStorage.setItem("bitebox-orders", JSON.stringify(state.orders));
+    localStorage.setItem(
+      USER_STORAGE_KEY,
+      JSON.stringify({
+        users: state.user.users,
+        favoritesByUser: state.user.favoritesByUser,
+      }),
+    );
+    if (state.user.currentUser) {
+      localStorage.setItem(SESSION_STORAGE_KEY, state.user.currentUser.email);
+    } else {
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+    }
+  }
+  previousState = state;
+
   if (mode !== currentTheme) {
     currentTheme = mode;
     document.documentElement.dataset.theme = mode;

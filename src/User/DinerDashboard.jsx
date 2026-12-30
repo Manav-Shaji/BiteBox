@@ -3,9 +3,12 @@ import { CircleX, IndianRupee, Package, ShoppingBag } from "lucide-react";
 import { useSelector } from "react-redux";
 import { getCustomerOrders, getOrderStatus } from "../utils/orderDetails.js";
 
+
+const EMPTY_LIST = [];
+
 function DinerDashboard() {
   const currentUser = useSelector((state) => state.user.currentUser);
-  const orders = useSelector((state) => state.orders || []);
+  const orders = useSelector((state) => state.orders || EMPTY_LIST);
   const userOrders = getCustomerOrders(orders, currentUser);
 
   const totalOrders = userOrders.length;

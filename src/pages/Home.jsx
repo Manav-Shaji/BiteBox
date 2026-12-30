@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Coffee, CookingPot, Croissant, Hamburger, Heart, LayoutGrid, Leaf, Pizza, Salad, Soup, UtensilsCrossed } from "lucide-react";
-import heroFood from "../assets/auth-food.jpg";
+import heroFood from "../assets/auth-food.webp";
 import SearchBar from "../components/SearchBar.jsx";
 import FilterPanel from "../components/FilterPanel.jsx";
 import SortDropdown from "../components/SortDropdown.jsx";

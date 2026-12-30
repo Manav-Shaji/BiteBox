@@ -173,7 +173,7 @@ function CheckoutItems({ items }) {
       <h2 className="premium-form-heading"><ShoppingBag size={22} aria-hidden="true" /> Your dishes</h2>
       {items.map((item) => (
         <div key={item.id}>
-          <img src={item.image} alt="" className="checkout-dish-image" onError={(event) => {event.currentTarget.style.visibility = "hidden";}} />
+          <img src={item.image} alt="" className="checkout-dish-image" onError={(event) => {event.currentTarget.style.visibility = "hidden";}}  loading="lazy" decoding="async" />
           <span>
             <strong>
               {item.quantity} × {item.name}

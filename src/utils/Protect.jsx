@@ -1,9 +1,12 @@
 import { useSelector } from "react-redux";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 
+
+const EMPTY_LIST = [];
+
 function Protect({ allowedRoles = ["admin", "seller"] }) {
   const currentUser = useSelector((state) => state.user.currentUser);
-  const users = useSelector((state) => state.user.users || []);
+  const users = useSelector((state) => state.user.users || EMPTY_LIST);
   const location = useLocation();
 
   if (!currentUser) {

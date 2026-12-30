@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, Eye, EyeOff, Heart, LockKeyhole, Mail, ShoppingBag, UserRound, UtensilsCrossed } from "lucide-react";
-import authFood from "../assets/auth-food.jpg";
+import authFood from "../assets/auth-food.webp";
 import "./Auth.css";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -97,7 +97,7 @@ function Auth({ isRegistering }) {
     <main className="page-shell bitebox-auth-page">
       <div className={isRegistering ? "bitebox-auth-layout is-registering" : "bitebox-auth-layout"}>
         <aside className="bitebox-auth-story" aria-label="Discover BiteBox">
-          <img className="bitebox-auth-photo" src={authFood} alt="A table of freshly prepared dishes" />
+          <img className="bitebox-auth-photo" src={authFood} alt="A table of freshly prepared dishes" decoding="async" />
           <div className="bitebox-auth-shade" />
           <div className="bitebox-auth-story-content">
             <span className="bitebox-auth-edition"><UtensilsCrossed size={17} aria-hidden="true" /> THE BITEBOX TABLE</span>

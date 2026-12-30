@@ -2,9 +2,12 @@ import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { getCustomerOrders, getOrderStatus } from "../utils/orderDetails.js";
 
+
+const EMPTY_LIST = [];
+
 function MyFoodOrders() {
   const currentUser = useSelector((state) => state.user.currentUser);
-  const orders = useSelector((state) => state.orders || []);
+  const orders = useSelector((state) => state.orders || EMPTY_LIST);
   const userOrders = getCustomerOrders(orders, currentUser);
 
   return (

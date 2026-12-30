@@ -1,28 +1,32 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link, Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import Navbar from "./components/Navbar.jsx";
 import Footer from "./components/Footer.jsx";
 import Home from "./pages/Home.jsx";
-import Favorites from "./pages/Favorites.jsx";
-import FoodDetails from "./pages/FoodDetails.jsx";
-import Cart from "./pages/Cart.jsx";
-import FoodCheckout from "./pages/FoodCheckout.jsx";
-import OrderSuccess from "./pages/OrderSuccess.jsx";
-import Auth from "./pages/Auth.jsx";
-import Profile from "./pages/Profile.jsx";
 import RestaurantLayout from "./Layouts/RestaurantLayout.jsx";
 import DinerLayout from "./Layouts/DinerLayout.jsx";
-import RestaurantDashboard from "./Admin/RestaurantDashboard.jsx";
-import CustomerManagement from "./Admin/CustomerManagement.jsx";
-import MenuManagement from "./Admin/MenuManagement.jsx";
-import DinerDashboard from "./User/DinerDashboard.jsx";
-import MyFoodOrders from "./User/MyFoodOrders.jsx";
 import Protect from "./utils/Protect.jsx";
 import Unauthorized from "./pages/Unauthorized.jsx";
 import { CheckIcon } from "./components/Icons.jsx";
 import { favoriteToggled } from "./redux/userSlice.js";
 import { loadFromStorage } from "./redux/store.js";
+
+const EMPTY_LIST = [];
+
+// Load other pages only when the user opens them.
+const Favorites = lazy(() => import("./pages/Favorites.jsx"));
+const FoodDetails = lazy(() => import("./pages/FoodDetails.jsx"));
+const Cart = lazy(() => import("./pages/Cart.jsx"));
+const FoodCheckout = lazy(() => import("./pages/FoodCheckout.jsx"));
+const OrderSuccess = lazy(() => import("./pages/OrderSuccess.jsx"));
+const Auth = lazy(() => import("./pages/Auth.jsx"));
+const Profile = lazy(() => import("./pages/Profile.jsx"));
+const RestaurantDashboard = lazy(() => import("./Admin/RestaurantDashboard.jsx"));
+const CustomerManagement = lazy(() => import("./Admin/CustomerManagement.jsx"));
+const MenuManagement = lazy(() => import("./Admin/MenuManagement.jsx"));
+const DinerDashboard = lazy(() => import("./User/DinerDashboard.jsx"));
+const MyFoodOrders = lazy(() => import("./User/MyFoodOrders.jsx"));
 
 const CART_STORAGE_KEY = "bitebox-cart";
 
@@ -48,7 +52,7 @@ function App() {
   const noticeTimer = useRef(null);
   const favoriteUserKey = currentUser?.email || "guest";
   const favorites = useSelector(
-    (state) => state.user.favoritesByUser[favoriteUserKey] || [],
+    (state) => state.user.favoritesByUser[favoriteUserKey] || EMPTY_LIST,
   );
 
   useEffect(
@@ -149,137 +153,139 @@ function App() {
 
   return (
     <>
-      <Routes>
-        <Route element={<PublicLayout favoritesCount={favorites.length} totalQuantity={totalQuantity} />}>
-          <Route
-            path="/"
-            element={
-              <Home
-                foods={foods}
-                favorites={favorites}
-                onToggleFavorite={toggleFavorite}
-                onAddToCart={addToCart}
-              />
-            }
-          />
-          <Route
-            path="/favorites"
-            element={
-              <Favorites
-                foods={foods}
-                favorites={favorites}
-                onToggleFavorite={toggleFavorite}
-                onAddToCart={addToCart}
-              />
-            }
-          />
-          <Route
-            path="/food/:id"
-            element={
-              <FoodDetails
-                foods={foods}
-                key={pathname}
-                favorites={favorites}
-                onToggleFavorite={toggleFavorite}
-                onAddToCart={addToCart}
-              />
-            }
-          />
-          <Route
-            path="/cart"
-            element={
-              <Cart
-                cartItems={cartItems}
-                distinctItemCount={distinctItemCount}
-                totalQuantity={totalQuantity}
-                subtotal={subtotal}
-                onIncreaseQuantity={increaseQuantity}
-                onDecreaseQuantity={decreaseQuantity}
-                onRemoveFromCart={removeFromCart}
-              />
-            }
-          />
-          <Route element={<Protect allowedRoles={["user", "seller", "admin"]} />}>
+      <Suspense fallback={<div className="route-loading" role="status">Loading page...</div>}>
+        <Routes>
+          <Route element={<PublicLayout favoritesCount={favorites.length} totalQuantity={totalQuantity} />}>
             <Route
-              path="/checkout"
+              path="/"
               element={
-                <FoodCheckout
-                  cartItems={cartItems}
-                  subtotal={subtotal}
-                  onClearCart={clearCart}
+                <Home
+                  foods={foods}
+                  favorites={favorites}
+                  onToggleFavorite={toggleFavorite}
+                  onAddToCart={addToCart}
                 />
               }
             />
-            <Route path="/order-success/:orderId" element={<OrderSuccess />} />
-          </Route>
-          <Route
-            path="/login"
-            element={
-              <Auth
-                key="login"
-                isRegistering={false}
+            <Route
+              path="/favorites"
+              element={
+                <Favorites
+                  foods={foods}
+                  favorites={favorites}
+                  onToggleFavorite={toggleFavorite}
+                  onAddToCart={addToCart}
+                />
+              }
+            />
+            <Route
+              path="/food/:id"
+              element={
+                <FoodDetails
+                  foods={foods}
+                  key={pathname}
+                  favorites={favorites}
+                  onToggleFavorite={toggleFavorite}
+                  onAddToCart={addToCart}
+                />
+              }
+            />
+            <Route
+              path="/cart"
+              element={
+                <Cart
+                  cartItems={cartItems}
+                  distinctItemCount={distinctItemCount}
+                  totalQuantity={totalQuantity}
+                  subtotal={subtotal}
+                  onIncreaseQuantity={increaseQuantity}
+                  onDecreaseQuantity={decreaseQuantity}
+                  onRemoveFromCart={removeFromCart}
+                />
+              }
+            />
+            <Route element={<Protect allowedRoles={["user", "seller", "admin"]} />}>
+              <Route
+                path="/checkout"
+                element={
+                  <FoodCheckout
+                    cartItems={cartItems}
+                    subtotal={subtotal}
+                    onClearCart={clearCart}
+                  />
+                }
               />
-            }
-          />
-          <Route
-            path="/register"
-            element={
-              <Auth
-                key="register"
-                isRegistering
-              />
-            }
-          />
-          <Route
-            path="/profile"
-            element={
-              currentUser ? (
-                <Profile user={currentUser} favoriteCount={favorites.length} />
-              ) : (
-                <Navigate to="/login" replace />
-              )
-            }
-          />
-          <Route path="/unauthorized" element={<Unauthorized />} />
-          <Route
-            path="*"
-            element={
-              <main className="page-shell empty-state">
-                <h1>Page not found</h1>
-                <Link className="primary-link" to="/">Back to menu</Link>
-              </main>
-            }
-          />
-        </Route>
-        <Route element={<Protect allowedRoles={["user", "seller", "admin"]} />}>
-          <Route element={<DinerLayout />}>
-            <Route path="/account" element={<Navigate to="/account/dashboard" replace />} />
-            <Route path="/account/dashboard" element={<DinerDashboard />} />
-            <Route path="/account/orders" element={<MyFoodOrders />} />
+              <Route path="/order-success/:orderId" element={<OrderSuccess />} />
+            </Route>
+            <Route
+              path="/login"
+              element={
+                <Auth
+                  key="login"
+                  isRegistering={false}
+                />
+              }
+            />
+            <Route
+              path="/register"
+              element={
+                <Auth
+                  key="register"
+                  isRegistering
+                />
+              }
+            />
+            <Route
+              path="/profile"
+              element={
+                currentUser ? (
+                  <Profile user={currentUser} favoriteCount={favorites.length} />
+                ) : (
+                  <Navigate to="/login" replace />
+                )
+              }
+            />
+            <Route path="/unauthorized" element={<Unauthorized />} />
+            <Route
+              path="*"
+              element={
+                <main className="page-shell empty-state">
+                  <h1>Page not found</h1>
+                  <Link className="primary-link" to="/">Back to menu</Link>
+                </main>
+              }
+            />
           </Route>
-        </Route>
-        <Route element={<Protect allowedRoles={["admin", "seller"]} />}>
-          <Route element={<RestaurantLayout />}>
-            <Route
-              path="/dashboard"
-              element={<RestaurantDashboard foods={foods} />}
-            />
-            <Route
-              path="/menu/manage"
-              element={<MenuManagement foods={foods} />}
-            />
-            <Route path="/menu/add" element={<MenuManagement foods={foods} />} />
-            <Route
-              path="/menu/edit/:id"
-              element={<MenuManagement key={pathname} foods={foods} />}
-            />
-            <Route path="/admin" element={<Navigate to="/dashboard" replace />} />
-            <Route element={<Protect allowedRoles={["admin"]} />}>
-              <Route path="/admin/customers" element={<CustomerManagement />} />
+          <Route element={<Protect allowedRoles={["user", "seller", "admin"]} />}>
+            <Route element={<DinerLayout />}>
+              <Route path="/account" element={<Navigate to="/account/dashboard" replace />} />
+              <Route path="/account/dashboard" element={<DinerDashboard />} />
+              <Route path="/account/orders" element={<MyFoodOrders />} />
             </Route>
           </Route>
-        </Route>
-      </Routes>
+          <Route element={<Protect allowedRoles={["admin", "seller"]} />}>
+            <Route element={<RestaurantLayout />}>
+              <Route
+                path="/dashboard"
+                element={<RestaurantDashboard foods={foods} />}
+              />
+              <Route
+                path="/menu/manage"
+                element={<MenuManagement foods={foods} />}
+              />
+              <Route path="/menu/add" element={<MenuManagement foods={foods} />} />
+              <Route
+                path="/menu/edit/:id"
+                element={<MenuManagement key={pathname} foods={foods} />}
+              />
+              <Route path="/admin" element={<Navigate to="/dashboard" replace />} />
+              <Route element={<Protect allowedRoles={["admin"]} />}>
+                <Route path="/admin/customers" element={<CustomerManagement />} />
+              </Route>
+            </Route>
+          </Route>
+        </Routes>
+      </Suspense>
       {cartNotice && (
         <div className="cart-notice" role="status" aria-live="polite">
           <CheckIcon />

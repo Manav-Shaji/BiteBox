@@ -106,7 +106,7 @@ function Admin({ foods }) {
         <div className="premium-dish-list">
           {visibleFoods.map((food) => (
             <article className="premium-dish-row" key={food.id}>
-              <span className="premium-dish-identity"><img src={food.image} alt="" onError={(event) => {event.currentTarget.style.visibility = "hidden";}} /><span><strong>{food.name}</strong><small>{food.category} · ₹{food.price}</small></span></span>
+              <span className="premium-dish-identity"><img src={food.image} alt="" onError={(event) => {event.currentTarget.style.visibility = "hidden";}}  loading="lazy" decoding="async" /><span><strong>{food.name}</strong><small>{food.category} · ₹{food.price}</small></span></span>
               <span className="premium-dish-actions">
                 <button className="secondary-link" type="button" onClick={() => setEditingFood(food)}>Edit</button>
                 <button className="secondary-link" type="button" onClick={() => handleDelete(food)}>Delete</button>

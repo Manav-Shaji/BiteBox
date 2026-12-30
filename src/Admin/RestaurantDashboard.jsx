@@ -3,6 +3,9 @@ import { UtensilsCrossed, LayoutGrid, CircleCheck, CircleX, ShoppingBag, Package
 import { ORDER_STATUSES, foodOrderItemStatusUpdated } from "../redux/ordersSlice.js";
 import { getOrderStatus, getVisibleOrderItems } from "../utils/orderDetails.js";
 
+
+const EMPTY_LIST = [];
+
 const ROLE_CARDS = [
   { role: "user", label: "Diners", icon: UsersRound },
   { role: "seller", label: "Kitchen partners", icon: Store },
@@ -62,8 +65,8 @@ function ReceivedOrder({ order, isAdmin, onStatusChange }) {
 function RestaurantDashboard({ foods = [] }) {
   const dispatch = useDispatch();
   const currentUser = useSelector((state) => state.user.currentUser);
-  const users = useSelector((state) => state.user.users || []);
-  const orders = useSelector((state) => state.orders || []);
+  const users = useSelector((state) => state.user.users || EMPTY_LIST);
+  const orders = useSelector((state) => state.orders || EMPTY_LIST);
   const isAdmin = currentUser?.role === "admin";
   const visibleFoods = isAdmin
     ? foods

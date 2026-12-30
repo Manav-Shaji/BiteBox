@@ -45,6 +45,7 @@ function FoodCard({ food, isFavorite, onToggleFavorite, onAddToCart }) {
             height="620"
             loading="lazy"
             onError={handleImageError}
+            decoding="async"
           />
         </Link>
         <button
