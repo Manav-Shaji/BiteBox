@@ -47,3 +47,7 @@ npm run build
 - React Router connects URLs to page components.
 
 > Demo only: account information stored in this browser is not real security and must not be used for real accounts.
+
+## Food photo credits
+
+See [replacement photo credits](public/food-photos/credits.md) for the three locally hosted replacement photos.

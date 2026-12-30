@@ -1,7 +1,7 @@
 import { configureStore } from "@reduxjs/toolkit";
 import themeReducer from "./themeSlice.js";
 import userReducer from "./userSlice.js";
-import { foods } from "../data/foods.js";
+import { foods, restoreFoodImage } from "../data/foods.js";
 import foodsReducer from "./foodsSlice.js";
 import ordersReducer from "./ordersSlice.js";
 
@@ -37,14 +37,14 @@ if (account && account.status !== "Inactive") {
     status: account.status || "Active",
   };
 }
-const initialFoods = loadFromStorage("bitebox-menu", foods);
+const initialFoods = loadFromStorage("bitebox-menu", foods).map(restoreFoodImage);
 // Older orders did not keep the kitchen owner with the dish.
 const savedOrders = loadFromStorage("bitebox-orders", []);
 function restoreOrder(order) {
   const items = (order.items || []).map((item) => {
     const currentFood = initialFoods.find((food) => food.id === item.id);
     return {
-      ...item,
+      ...restoreFoodImage(item),
       sellerEmail: item.sellerEmail ?? currentFood?.sellerEmail ?? "",
       orderStatus: item.orderStatus || "PLACED",
     };
@@ -83,6 +83,8 @@ store.subscribe(() => {
   }
   if (state.orders !== previousState?.orders) {
     localStorage.setItem("bitebox-orders", JSON.stringify(state.orders));
+  }
+  if (state.user !== previousState?.user) {
     localStorage.setItem(
       USER_STORAGE_KEY,
       JSON.stringify({

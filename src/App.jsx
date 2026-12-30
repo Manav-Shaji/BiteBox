@@ -11,6 +11,7 @@ import Unauthorized from "./pages/Unauthorized.jsx";
 import { CheckIcon } from "./components/Icons.jsx";
 import { favoriteToggled } from "./redux/userSlice.js";
 import { loadFromStorage } from "./redux/store.js";
+import { restoreFoodImage } from "./data/foods.js";
 
 const EMPTY_LIST = [];
 
@@ -46,7 +47,7 @@ function App() {
   const currentUser = useSelector((state) => state.user.currentUser);
   const foods = useSelector((state) => state.foods);
   const [cartItems, setCartItems] = useState(() =>
-    loadFromStorage(CART_STORAGE_KEY, []),
+    loadFromStorage(CART_STORAGE_KEY, []).map(restoreFoodImage),
   );
   const [cartNotice, setCartNotice] = useState("");
   const noticeTimer = useRef(null);
